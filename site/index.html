@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="zh-CN" class="home-view">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Tonaloom</title>
+  <meta name="theme-color" content="#f4f3ee">
+  <meta name="application-name" content="Tonaloom">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png?v=2.11.0" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png?v=2.11.0">
+  <link rel="stylesheet" href="styles.css?v=2.24.0">
+  <link rel="stylesheet" href="sight.css?v=2.24.0">
+  <link rel="stylesheet" href="singing.css?v=2.24.0">
+  <link rel="stylesheet" href="harmony-practice.css?v=2.24.0-local-audio4">
+  <link rel="stylesheet" href="chord-degree.css?v=2.24.0-cards30-auto-next">
+  <link rel="stylesheet" href="theme.css?v=3.0.0-light">
+  <link rel="stylesheet" href="splash.css?v=2.24.0">
+  <script src="splash.js?v=2.24.0" defer></script>
+</head>
+<body>
+  <div class="splash-screen" id="splash-screen" aria-hidden="true">
+    <svg class="splash-mark" viewBox="161 141 202 231" role="presentation" focusable="false">
+      <rect x="161" y="210" width="17" height="93" rx="8.5" />
+      <rect x="207" y="169" width="17" height="175" rx="8.5" />
+      <rect x="253" y="141" width="18" height="231" rx="9" />
+      <rect x="299" y="182" width="18" height="149" rx="9" />
+      <rect x="345" y="215" width="18" height="83" rx="9" />
+    </svg>
+  </div>
+  <div class="app-viewport"><div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <h1>Tonaloom</h1>
+      </div>
+      <div class="app-version" aria-label="程序版本和构建编号">
+        <span id="app-version">3.0.0</span>
+        <span id="app-build">本地开发版</span>
+      </div>
+    </header>
+
+    <main class="home-screen" id="home-screen" aria-labelledby="home-title">
+      <div class="home-intro"><h2 id="home-title">选择训练</h2></div>
+      <section class="home-category" aria-labelledby="category-ear"><h3 class="home-category-title" id="category-ear">练耳</h3><div class="home-modules">
+<button class="home-module" id="home-harmonic" type="button">
+          <span class="home-module-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M14 8v32M25 13v22M36 8v32" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="14" cy="24" r="5" fill="currentColor"/><circle cx="25" cy="24" r="5" fill="currentColor"/><circle cx="36" cy="24" r="5" fill="currentColor"/></svg></span>
+          <span class="home-module-text"><strong>和声音程</strong></span>
+          <span class="home-module-arrow" id="home-harmonic-marker" aria-hidden="true">→</span>
+        </button>
+<button class="home-module" id="home-melodic" type="button">
+          <span class="home-module-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M12 34V12l22-4v23" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="8" cy="35" rx="7" ry="4.5" fill="currentColor" transform="rotate(-18 8 35)"/><ellipse cx="30" cy="32" rx="7" ry="4.5" fill="currentColor" transform="rotate(-18 30 32)"/></svg></span>
+          <span class="home-module-text"><strong>旋律音程</strong></span>
+          <span class="home-module-arrow" id="home-melodic-marker" aria-hidden="true">→</span>
+        </button>
+<button class="home-module" id="home-singing" type="button">
+          <span class="home-module-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><rect x="18" y="5" width="12" height="24" rx="6"/><path d="M12 22v2a12 12 0 0 0 24 0v-2M24 36v7M17 43h14"/></svg></span>
+          <span class="home-module-text"><strong>模唱</strong></span>
+          <span class="home-module-arrow" id="home-singing-marker" aria-hidden="true">→</span>
+        </button>
+<button class="home-module" id="home-harmony-practice" type="button" aria-label="和声练唱">
+          <span class="home-module-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 32V13l15-4v19M29 18l10-3v20"/><ellipse cx="5" cy="34" rx="5" ry="3" fill="currentColor"/><ellipse cx="20" cy="30" rx="5" ry="3" fill="currentColor"/><ellipse cx="35" cy="37" rx="5" ry="3" fill="currentColor"/></svg></span>
+          <span class="home-module-text"><strong>和声练唱</strong></span>
+          <span class="home-module-arrow" aria-hidden="true">→</span>
+        </button>
+      </div></section>
+      <section class="home-category" aria-labelledby="category-score"><h3 class="home-category-title" id="category-score">识谱</h3><div class="home-modules">
+<button class="home-module" id="home-sight" type="button">
+          <span class="home-module-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 9h34M8 17h34M8 25h34M8 33h34M8 41h34"/><ellipse cx="27" cy="29" rx="6" ry="4" fill="currentColor" transform="rotate(-17 27 29)"/><path d="M33 29V6" stroke-width="3"/></svg></span>
+          <span class="home-module-text"><strong>音符辨认</strong></span>
+          <span class="home-module-arrow" id="home-sight-marker" aria-hidden="true">→</span>
+        </button>
+<button class="home-module" id="home-staff-interval" type="button">
+    <span class="home-module-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M6 9H42M6 17H42M6 25H42M6 33H42M6 41H42" stroke="currentColor" stroke-width="2"/><ellipse cx="16" cy="28" rx="5.8" ry="3.8" fill="currentColor" transform="rotate(-18 16 28)"/><path d="M22 28V7" stroke="currentColor" stroke-width="2.8"/><ellipse cx="34" cy="16" rx="5.8" ry="3.8" fill="currentColor" transform="rotate(-18 34 16)"/><path d="M40 16V4" stroke="currentColor" stroke-width="2.8"/></svg></span>
+    <span class="home-module-text"><strong>音程辨认</strong></span>
+    <span class="home-module-arrow" id="home-staff-interval-marker" aria-hidden="true">→</span>
+  </button>
+      </div></section>
+      <section class="home-category" aria-labelledby="category-theory"><h3 class="home-category-title" id="category-theory">乐理</h3><div class="home-modules">
+        <button class="home-module" id="home-chord-degree" type="button">
+          <span class="home-module-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13h32M8 24h32M8 35h32"/><circle cx="15" cy="13" r="3" fill="currentColor"/><circle cx="26" cy="24" r="3" fill="currentColor"/><circle cx="37" cy="35" r="3" fill="currentColor"/></svg></span>
+          <span class="home-module-text"><strong>调内和弦</strong></span>
+          <span class="home-module-arrow" id="home-chord-degree-marker" aria-hidden="true">→</span>
+        </button>
+      </div></section>
+      <nav class="home-tools" aria-label="主页工具">
+        <button class="home-stats-link" id="home-stats" type="button">练习统计 <span aria-hidden="true">↗</span></button>
+      </nav>
+    </main>
+
+    <nav class="practice-navigation hidden" id="practice-navigation" aria-label="练习页面导航">
+      <button class="home-back" id="back-home" type="button" aria-label="返回主页" title="返回主页"><span aria-hidden="true">←</span></button>
+      <span class="practice-mode-heading"><span class="practice-mode-title" id="practice-mode-title">和声音程</span><span class="daily-practice-check hidden" id="daily-practice-check" role="img" aria-label="" aria-live="polite">✓</span></span>
+      <button class="settings-trigger hidden" id="open-settings" type="button" title="练习设置" aria-label="练习设置" aria-haspopup="dialog" aria-controls="settings-dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .35 1.87l.06.06-1.88 1.88-.06-.06A1.7 1.7 0 0 0 16 18.4l-.15.06V21h-3v-.08a1.7 1.7 0 0 0-1.7-1.68l-.22.03-1.2.7-1.5-2.6.06-.04A1.7 1.7 0 0 0 8 15.48l-.1-.17L5.2 15v-3l.09-.01A1.7 1.7 0 0 0 6.9 10.4l-.02-.2-.68-1.2 2.6-1.5.06.06A1.7 1.7 0 0 0 10.71 7l.19-.1V4h3v.08a1.7 1.7 0 0 0 1.69 1.68l.2-.02 1.2-.69 1.5 2.6-.06.05a1.7 1.7 0 0 0-.34 1.87l.1.17 2.61.25v3l-.09.01A1.7 1.7 0 0 0 19.4 15Z" transform="translate(-.4,-.5) scale(.99)"/></svg>
+      </button>
+      <span id="harmony-navigation-spacer" class="harmony-navigation-spacer hidden" aria-hidden="true"></span>
+    </nav>
+
+    <main class="practice hidden" id="practice">
+      <div class="practice-meta" aria-label="本次练习统计">
+        <span>第 <strong id="question-number">01</strong> 题</span>
+        <span>答对 <strong id="correct-number">0</strong>/<strong id="answered-number">0</strong> · <strong id="accuracy-number">—</strong></span>
+      </div>
+
+      <div class="audio-toolbar" aria-label="音程播放操作">
+        <button class="play-primary" id="play-harmonic" type="button" aria-label="播放或重新播放当前音程">
+          <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.8a1 1 0 0 1 1.53-.85l10.12 6.2a1 1 0 0 1 0 1.7L9.53 19.05A1 1 0 0 1 8 18.2Z"/></svg>
+          <span class="soundbars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span id="play-label">播放</span>
+        </button>
+        <button class="hint-button" id="hint" type="button">分开听</button>
+        <p class="sr-only" id="audio-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <section class="answer-section" aria-label="选择音程名称">
+        <div class="answer-grid" id="answer-grid"></div>
+        <button class="confirm-button hidden" id="submit-answer" type="button" disabled>确认答案</button>
+        <div class="action-row">
+          <button class="reveal-button" id="reveal-answer" type="button">显示答案</button>
+          <button class="undo-answer-button hidden" id="undo-answer" type="button">误触</button>
+          <div class="interval-notes hidden" id="interval-notes" role="status" aria-atomic="true">
+            <span><span class="sr-only">高音</span><strong id="interval-high"></strong></span>
+            <span><span class="sr-only">低音</span><strong id="interval-low"></strong></span>
+          </div>
+          <button class="next-button hidden" id="next-question" type="button">下一题 <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+    </main>
+    <main id="chord-degree-practice" class="chord-degree-practice hidden" aria-label="调内和弦闪卡练习">
+      <div id="chord-degree-grid" class="chord-degree-grid" role="group" aria-label="30张调内和弦闪卡"></div>
+    </main>
+    <main id="sight-practice" class="sight-practice hidden" aria-label="五线谱识谱练习">
+      <div class="sight-meta"><span>第 <strong id="sight-count">01</strong>/20 音</span><span>答对 <strong id="sight-correct">0</strong> · <strong id="sight-accuracy">—</strong></span></div>
+      <div id="sight-score" class="sight-score" aria-label="20个五线谱音符"></div>
+      <p id="sight-warning" class="sight-warning" role="status" aria-live="polite"></p>
+      <div id="sight-keys" class="sight-keyboard" role="group" aria-label="选择当前音名"></div>
+      <button id="sight-reveal" class="sight-reveal" type="button">显示答案</button>
+      <div id="sight-complete" class="sight-complete hidden" aria-live="polite">
+        <strong id="sight-complete-score"></strong>
+        <button id="sight-next-set" type="button">下一组 →</button>
+      </div>
+    </main>
+    <main id="staff-interval-practice" class="staff-interval-practice hidden" aria-label="音程辨认">
+      <div class="staff-interval-meta"><span>已完成 <strong id="staff-interval-count">0</strong> / 10</span><span>首次答对 <strong id="staff-interval-correct">0</strong></span></div>
+      <div id="staff-interval-work">
+        <div id="staff-interval-score" class="staff-interval-score" aria-label="两行五线谱，每行五个和声音程"></div>
+        <div id="staff-interval-options" class="staff-interval-options" role="group" aria-label="选择音程名称"></div>
+        <div class="staff-interval-actions">
+          <button id="staff-interval-reveal" class="staff-interval-reveal" type="button">显示答案</button>
+        </div>
+      </div>
+      <div id="staff-interval-summary" class="sight-complete hidden" aria-live="polite">
+        <strong id="staff-interval-result"></strong>
+        <button id="staff-interval-next-set" type="button">下一组 →</button>
+      </div>
+    </main>
+    <main id="harmony-practice" class="harmony-practice hidden" aria-label="和声练唱">
+      <div id="harmony-directory" class="harmony-directory" aria-label="歌曲目录"></div>
+      <section id="harmony-player" class="harmony-player hidden" aria-labelledby="harmony-track-title">
+        <div class="harmony-track-heading"><span id="harmony-track-number" class="harmony-track-number"></span><h2 id="harmony-track-title"></h2></div>
+        <div class="harmony-timeline">
+          <input id="harmony-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="播放进度" disabled>
+          <div class="harmony-times"><span id="harmony-elapsed">0:00</span><span id="harmony-duration">0:00</span></div>
+        </div>
+        <div class="harmony-player-controls">
+          <button id="harmony-previous" class="harmony-skip" type="button" aria-label="上一音轨"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zm12 0v14L9 12z"/></svg></button>
+          <button id="harmony-play" class="harmony-play" type="button" aria-label="播放" disabled><svg id="harmony-play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span id="harmony-play-label" class="sr-only">播放</span></button>
+          <button id="harmony-next" class="harmony-skip" type="button" aria-label="下一音轨"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM6 5l9 7-9 7z"/></svg></button>
+        </div>
+        <div id="harmony-melody" class="harmony-stem hidden">
+          <div class="harmony-stem-labels"><span>旋律</span><output id="harmony-melody-level">100%</output></div>
+          <div class="harmony-stem-controls"><button id="harmony-melody-mute" class="harmony-mute" type="button" aria-label="静音旋律" aria-pressed="false" title="静音旋律">M</button><div class="harmony-stem-slider"><input id="harmony-melody-input" type="range" min="0" max="100" step="1" value="100" aria-label="旋律音量" aria-valuetext="100%"></div></div>
+        </div>
+        <div id="harmony-harmony" class="harmony-stem hidden">
+          <div class="harmony-stem-labels"><span>和声</span><output id="harmony-harmony-level">100%</output></div>
+          <div class="harmony-stem-controls"><button id="harmony-harmony-mute" class="harmony-mute" type="button" aria-label="静音和声" aria-pressed="false" title="静音和声">M</button><div class="harmony-stem-slider"><input id="harmony-harmony-input" type="range" min="0" max="100" step="1" value="100" aria-label="和声音量" aria-valuetext="100%"></div></div>
+        </div>
+        <div id="harmony-guitar" class="harmony-stem hidden">
+          <div class="harmony-stem-labels"><span>吉他</span><output id="harmony-guitar-level">100%</output></div>
+          <div class="harmony-stem-controls"><button id="harmony-guitar-mute" class="harmony-mute" type="button" aria-label="静音吉他" aria-pressed="false" title="静音吉他">M</button><div class="harmony-stem-slider"><input id="harmony-guitar-input" type="range" min="0" max="100" step="1" value="100" aria-label="吉他音量" aria-valuetext="100%"></div></div>
+        </div>
+        <p id="harmony-message" class="harmony-message hidden" role="status" aria-live="polite"></p>
+      </section>
+      <audio id="harmony-audio" preload="metadata" playsinline loop></audio>
+    </main>
+    <main id="singing-practice" class="singing-practice hidden" aria-label="模唱">
+      <div class="singing-controls">
+        <button id="singing-play" class="play-primary" type="button">播放钢琴</button>
+        <div id="singing-listener" class="singing-listener" data-state="idle" role="status" aria-live="polite">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M6 10v2a6 6 0 0 0 12 0v-2M12 18v4M8 22h8"/></svg>
+          <span id="singing-status">点击播放开始</span>
+        </div>
+      </div>
+      <div class="singing-readout"><output id="singing-frequency" aria-label="当前人声音高" aria-live="off">— Hz</output></div>
+      <svg id="singing-chart" class="singing-chart" role="img" aria-label="人声音高随时间变化的曲线，绿色为人声，紫色虚线为目标音及其八度"></svg>
+      <div class="singing-footer"><span class="singing-legend">加油宝</span><button id="singing-next" class="singing-next" type="button">下一题 →</button></div>
+      <p id="singing-error" class="singing-error hidden" role="alert"></p>
+    </main>
+  </div></div>
+
+  <dialog class="settings-dialog module-settings-dialog" id="singing-settings" aria-labelledby="singing-settings-title">
+    <div class="settings-header"><h2 id="singing-settings-title">模唱设置</h2><button class="close-button" id="singing-settings-close" type="button" aria-label="关闭设置">×</button></div>
+    <div class="settings-content">
+      <section class="settings-section"><h3>钢琴出题音域</h3>
+        <div class="range-row"><label for="singing-low">最低音<select id="singing-low"></select></label><span class="range-separator">至</span><label for="singing-high">最高音<select id="singing-high"></select></label></div>
+        <p class="singing-setting-note">可用自己舒适的八度模唱，高低八度均算正确。</p>
+      </section>
+      <section class="settings-section"><label class="slider-label" for="singing-volume"><span>钢琴音量</span><strong id="singing-volume-value">65%</strong></label><input id="singing-volume" type="range" min="0" max="100" step="1" value="65"></section>
+      <section class="settings-section daily-task-section" id="daily-singing-settings">
+        <h3>每日任务</h3>
+        <div class="daily-task-controls"><div class="daily-task-quantity" role="group" aria-label="模唱每日任务量"><button id="daily-singing-minus" type="button" aria-label="模唱减少10题">−</button><span><output id="daily-singing-target" aria-live="polite">0</output> 题/日</span><button id="daily-singing-plus" type="button" aria-label="模唱增加10题">+</button></div></div>
+        <p id="daily-singing-error" class="daily-tasks-error hidden" role="alert"></p>
+      </section>
+      <section class="settings-section stats-entry-section"><button id="singing-open-stats" class="open-stats-button" type="button"><span><strong>练习统计</strong></span><span aria-hidden="true">›</span></button></section>
+    </div>
+    <div class="settings-footer"><button class="settings-done" id="singing-settings-done" type="button">完成</button></div>
+  </dialog>
+
+  <dialog class="settings-dialog module-settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+    <div class="settings-header"><div><h2 id="settings-title">和声音程设置</h2></div><button class="close-button" id="close-settings" type="button" aria-label="关闭设置">×</button></div>
+    <div class="settings-content">
+      <section class="settings-section">
+        <div class="settings-section-title"><h3>练习哪些音程</h3><span id="enabled-count">已选 13 种</span></div>
+        <div class="chosen-intervals" id="interval-toggles" aria-label="选择参与训练的音程"></div>
+      </section>
+      <section class="settings-section" id="audio-range-section">
+        <h3>音区范围（仅和声音程）</h3>
+        <div class="range-row"><label for="note-low">最低音<select id="note-low"></select></label><span class="range-separator">至</span><label for="note-high">最高音<select id="note-high"></select></label></div>
+      </section>
+      <section class="settings-section">
+        <label class="slider-label" for="volume">播放音量 <strong id="volume-value">65%</strong></label><input id="volume" type="range" min="0" max="100" value="65" step="1">
+        <label class="slider-label second-slider" id="duration-label" for="duration">音程时长 <strong id="duration-value">2.0 秒</strong></label><input id="duration" type="range" min="0.8" max="4.0" value="2.0" step="0.1">
+      </section>
+      <section class="settings-section optional-section">
+        <h3>答题偏好</h3>
+        <label class="option-row hidden" id="reference-a-option" for="reference-a"><span>标准 A 模式</span><input id="reference-a" type="checkbox"></label>
+        <label class="option-row" for="show-answer"><span>答题后显示正确答案</span><input id="show-answer" type="checkbox" checked></label>
+        <label class="option-row" for="auto-play-next"><span>下一题自动播放</span><input id="auto-play-next" type="checkbox" checked></label>
+        <label class="option-row" for="confirm-answer"><span>选择后需要再确认</span><input id="confirm-answer" type="checkbox"></label>
+      </section>
+      <section class="settings-section daily-task-section" id="daily-harmonic-settings">
+        <h3>每日任务</h3>
+        <div class="daily-task-controls"><div class="daily-task-quantity" role="group" aria-label="和声音程每日任务量"><button id="daily-harmonic-minus" type="button" aria-label="和声音程减少10题">−</button><span><output id="daily-harmonic-target" aria-live="polite">0</output> 题/日</span><button id="daily-harmonic-plus" type="button" aria-label="和声音程增加10题">+</button></div></div>
+        <p id="daily-harmonic-error" class="daily-tasks-error hidden" role="alert"></p>
+      </section>
+      <section class="settings-section daily-task-section hidden" id="daily-melodic-settings">
+        <h3>每日任务</h3>
+        <div class="daily-task-controls"><div class="daily-task-quantity" role="group" aria-label="旋律音程每日任务量"><button id="daily-melodic-minus" type="button" aria-label="旋律音程减少10题">−</button><span><output id="daily-melodic-target" aria-live="polite">0</output> 题/日</span><button id="daily-melodic-plus" type="button" aria-label="旋律音程增加10题">+</button></div></div>
+        <p id="daily-melodic-error" class="daily-tasks-error hidden" role="alert"></p>
+      </section>
+      <section class="settings-section stats-entry-section">
+        <button type="button" id="open-stats" class="open-stats-button">
+          <span><strong>练习统计</strong></span><span aria-hidden="true">›</span>
+        </button>
+      </section>
+      <details class="more-details"><summary>其他</summary><button class="reset-link" id="reset-stats" type="button">清空本次答题统计</button><div id="license-placeholder"></div></details>
+    </div>
+    <div class="settings-footer"><button class="settings-done" id="settings-done" type="button">完成</button></div>
+  </dialog>
+  <dialog class="settings-dialog module-settings-dialog sight-settings" id="sight-settings-dialog" aria-labelledby="sight-settings-title">
+    <div class="settings-header"><h2 id="sight-settings-title">识谱设置</h2><button class="close-button" id="sight-close-settings" type="button" aria-label="关闭设置">×</button></div>
+    <div class="settings-content">
+      <section class="settings-section"><h3>练习谱号</h3>
+        <div class="sight-clef-options" role="group" aria-label="练习谱号">
+          <button type="button" data-clef="treble">高音谱号</button>
+          <button type="button" data-clef="bass">低音谱号</button>
+          <button type="button" data-clef="both">两个谱号</button>
+        </div>
+      </section>
+      <section class="settings-section">
+        <h3>音符范围</h3>
+        <div class="range-row">
+          <label for="sight-range-below">最低音<select id="sight-range-below"><option value="0">五线谱内</option><option value="1">下加 1 线</option><option value="2">下加 2 线</option><option value="3">下加 3 线</option></select></label>
+          <span class="range-separator">至</span>
+          <label for="sight-range-above">最高音<select id="sight-range-above"><option value="0">五线谱内</option><option value="1">上加 1 线</option><option value="2">上加 2 线</option><option value="3">上加 3 线</option></select></label>
+        </div>
+      </section>
+      <section class="settings-section sight-accidental-setting">
+        <label class="sight-switch-row" for="sight-accidentals"><span>包含升降号</span><input type="checkbox" id="sight-accidentals"></label>
+      </section>
+      <section class="settings-section daily-task-section" id="daily-sight-settings">
+        <h3>每日任务</h3>
+        <div class="daily-task-controls"><div class="daily-task-quantity" role="group" aria-label="音符辨认每日任务量"><button id="daily-sight-minus" type="button" aria-label="音符辨认减少10题">−</button><span><output id="daily-sight-target" aria-live="polite">0</output> 题/日</span><button id="daily-sight-plus" type="button" aria-label="音符辨认增加10题">+</button></div></div>
+        <p id="daily-sight-error" class="daily-tasks-error hidden" role="alert"></p>
+      </section>
+      <section class="settings-section stats-entry-section"><button id="sight-open-stats" class="open-stats-button" type="button"><strong>练习统计</strong><span aria-hidden="true">›</span></button></section>
+      <details class="more-details"><summary>其他</summary><button id="sight-abandon" class="reset-link" type="button">重新开始一组</button></details>
+    </div>
+    <div class="settings-footer"><button class="settings-done" id="sight-settings-done" type="button">完成</button></div>
+  </dialog>
+  <dialog class="settings-dialog module-settings-dialog sight-settings" id="staff-interval-settings" aria-labelledby="staff-interval-settings-title">
+    <div class="settings-header"><h2 id="staff-interval-settings-title">音程辨认设置</h2><button id="staff-interval-settings-close" class="close-button" type="button" aria-label="关闭设置">×</button></div>
+    <div class="settings-content">
+      <section class="settings-section daily-task-section" id="daily-staff-settings">
+        <h3>每日任务</h3>
+        <div class="daily-task-controls"><div class="daily-task-quantity" role="group" aria-label="音程辨认每日任务量"><button id="daily-staff-minus" type="button" aria-label="音程辨认减少10题">−</button><span><output id="daily-staff-target" aria-live="polite">0</output> 题/日</span><button id="daily-staff-plus" type="button" aria-label="音程辨认增加10题">+</button></div></div>
+        <p id="daily-staff-error" class="daily-tasks-error hidden" role="alert"></p>
+      </section>
+      <section class="settings-section stats-entry-section"><button id="staff-open-stats" class="open-stats-button" type="button"><span><strong>练习统计与复习</strong></span><span aria-hidden="true">›</span></button></section>
+      <details class="more-details"><summary>其他</summary><button id="staff-interval-reset" class="reset-link" type="button">重新开始本组10题</button></details>
+    </div>
+    <div class="settings-footer"><button id="staff-interval-settings-done" class="settings-done" type="button">完成</button></div>
+  </dialog>
+  <dialog class="settings-dialog module-settings-dialog chord-degree-settings" id="chord-degree-settings" aria-labelledby="chord-degree-settings-title">
+    <div class="settings-header"><h2 id="chord-degree-settings-title">调内和弦设置</h2></div>
+    <div class="settings-content">
+      <section class="settings-section">
+        <h3>练习方式</h3>
+        <div class="chord-degree-mode-switch" role="group" aria-label="闪卡练习方式">
+          <button id="chord-degree-mode-forward" type="button" aria-pressed="true">级数 → 和弦</button>
+          <button id="chord-degree-mode-reverse" type="button" aria-pressed="false">和弦 → 级数</button>
+        </div>
+      </section>
+      <section class="settings-section">
+        <div class="settings-section-title"><h3>本次练习的调</h3><span id="chord-degree-selected-count">已选 15 个调</span></div>
+        <div class="chord-degree-key-heading"><span>选择一个或多个大调</span><button id="chord-degree-select-all" class="subtle-button" type="button">全选</button></div>
+        <div id="chord-degree-key-options" class="chord-degree-key-options" role="group" aria-label="选择练习的大调"></div>
+        <p id="chord-degree-settings-error" class="daily-tasks-error hidden" role="alert"></p>
+      </section>
+      <section class="settings-section daily-task-section" id="daily-chord-degree-settings">
+        <h3>每日任务</h3>
+        <div class="daily-task-controls"><div class="daily-task-quantity" role="group" aria-label="调内和弦每日任务量"><button id="daily-chord-degree-minus" type="button" aria-label="调内和弦减少10题">−</button><span><output id="daily-chord-degree-target" aria-live="polite">0</output> 题/日</span><button id="daily-chord-degree-plus" type="button" aria-label="调内和弦增加10题">+</button></div></div>
+        <p id="daily-chord-degree-error" class="daily-tasks-error hidden" role="alert"></p>
+      </section>
+      <section class="settings-section stats-entry-section"><button id="chord-degree-open-stats" class="open-stats-button" type="button"><span><strong>练习统计</strong></span><span aria-hidden="true">›</span></button></section>
+    </div>
+    <div class="settings-footer"><button id="chord-degree-settings-done" class="settings-done" type="button">完成</button></div>
+  </dialog>
+  <dialog id="stats-dialog" class="stats-dialog" aria-label="练习统计">
+    <div class="stats-shell">
+      <div id="stats-content" class="stats-content">
+        <p class="stats-kicker">练习统计</p>
+        <div class="stats-module-picker">
+        <button id="stats-previous" class="stats-module-arrow" type="button" aria-label="上一个训练项目">‹</button>
+        <nav id="stats-mode-switch" class="stats-mode-switch" role="group" aria-label="当前训练项目，可左右滑动切换">
+          <button id="stats-harmonic" type="button" class="active" aria-pressed="true">和声音程</button>
+          <button id="stats-melodic" type="button" aria-pressed="false">旋律音程</button>
+          <button id="stats-sight" type="button" aria-pressed="false">音符辨认</button>
+          <button id="stats-staff" type="button" aria-pressed="false">音程辨认</button>
+          <button id="stats-singing" type="button" aria-pressed="false">模唱</button>
+          <button id="stats-chord-degree" type="button" aria-pressed="false">调内和弦</button>
+        </nav>
+        <button id="stats-next" class="stats-module-arrow" type="button" aria-label="下一个训练项目">›</button>
+        </div>
+        <span id="stats-current-module-title" class="hidden" aria-hidden="true">和声音程</span>
+        <div id="stats-panels">
+        <div id="stats-summary" class="stats-summary-grid"></div>
+        <section class="stats-panel"><div class="stats-panel-heading"><h3>练习日历</h3></div><div id="stats-calendar"></div></section>
+        <details class="stats-data-details"><summary>数据备份与管理</summary>
+          <p>学习记录自动保存到本机 IndexedDB，无需每次手动备份。卸载应用、清除网站数据或更换设备前请导出备份；导入会覆盖现有数据。</p>
+          <div class="stats-data-buttons"><button id="export-backup" type="button">导出 JSON 备份</button><button id="import-backup" type="button">导入备份</button><button id="clear-review" type="button" class="danger-text">清空历史</button></div>
+          <input id="backup-file" type="file" accept=".json,application/json" class="hidden" aria-label="选择历史备份文件">
+          <p class="storage-warning" id="stats-storage-warning"></p>
+        </details>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="motion.js?v=2.24.0"></script>
+  <script src="logic.js"></script>
+  <script src="modules.js?v=2.24.0"></script>
+  <script src="assets/piano-samples.js"></script>
+  <script src="assets/melodic-recordings.js"></script>
+  <script src="review.js?v=2.24.0"></script>
+  <script src="statistics.js?v=2.24.0-popover2"></script>
+  <script src="audio.js?v=2.24.0"></script>
+  <script src="storage.js"></script>
+  <script src="daily-tasks.js?v=2.24.0"></script>
+  <script src="chord-degree-data.js?v=2.24.0-cards30-auto-next"></script>
+  <script src="chord-degree.js?v=2.24.0-cards30-auto-next"></script>
+  <script src="pitch.js?v=2.24.0"></script>
+  <script src="singing.js?v=2.24.0"></script>
+  <script src="assets/harmony-songs.js?v=2.24.0-local-audio4"></script>
+  <script src="harmony-mix.js?v=2.24.0-local-audio4"></script>
+  <script src="harmony-practice.js?v=2.24.0-local-audio4"></script>
+  <script src="app.js?v=3.0.0-android"></script>
+  <script src="vendor/vexflow-loader.js"></script>
+  <script src="sight.js?v=2.24.0"></script>
+  <script src="staff-interval.js?v=2.24.0"></script>
+  <script src="build-info.js?v=2.24.0"></script>
+  <script src="pwa-register.js"></script>
+</body>
+</html>

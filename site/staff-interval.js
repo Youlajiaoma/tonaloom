@@ -1,0 +1,294 @@
+/* Tonaloom: VexFlow adaptive stem directions and compact staff layout. */
+(function(root){
+'use strict';
+const $=id=>document.getElementById(id);
+const logic=root.IntervalLogic;
+const modules=root.TonaloomModules,definition=modules.get('staff');
+const KEY=definition.sessionKey, REVIEW_KEY=definition.reviews[0].key, OPTIONS=logic.INTERVALS;
+const ROWS=[[0],[1,2],[3,4],[5,6,7],[8,9],[10,11],[12]];
+const ACC={'♯':'#','♭':'b'};
+const store=()=>root.IntervalPwaStorageAdapter;
+let active=false,initialized=false,drawSerial=0,advanceTimer=null,flashTimer=null,flashing=-1,review=null,questionAt=Date.now();
+let setting={clef:'both'},set=null,previous=-1;
+const audio=root.TonaloomAudio.createChannel(.43);
+const random=n=>Math.floor(Math.random()*n);
+// At most ONE ordinary sharp or flat may appear across both noteheads.
+// Filtering real pitch spellings keeps the notated and sounded intervals identical.
+function permitted(notes){
+ if(!Array.isArray(notes)||notes.length!==2)return false;
+ const all=notes.join('');
+ return !/[𝄪𝄫]/u.test(all)&&([...(all.matchAll(/[♯♭]/gu))].length<=1);
+}
+function candidateRoots(clef,interval){
+ const min=clef==='treble'?62:50;
+ const roots=[];
+ for(let low=min;low<min+9;low++){
+  const notes=logic.spellPair(low,interval);
+  if(permitted(notes))roots.push({low,notes});
+ }
+ return roots;
+}
+function repairExisting(s){
+ if(!valid(s))return false;
+ let changed=false;
+ for(let i=0;i<10;i++){
+  const q=s.questions[i];
+  if(permitted(q.notes))continue;
+  const roots=candidateRoots(q.clef,OPTIONS[q.semitones]);
+  if(!roots.length)return false;
+  const root=roots[random(roots.length)];
+  q.low=root.low;q.high=root.low+q.semitones;q.notes=root.notes;changed=true;
+ }
+ if(changed)save();
+ return true;
+}
+function save(){
+ try{store()?.setItem(KEY,JSON.stringify({setting,set}));}
+ catch(err){console.error('谱面音程进度保存失败',err);}
+}
+function valid(s){
+ return !!s&&s.layoutVersion===2&&Array.isArray(s.questions)&&s.questions.length===10&&
+ Number.isInteger(s.pos)&&s.pos>=0&&s.pos<=10&&
+ s.questions.every((q,i)=>q&&q.clef===(i<5?'treble':'bass')&&Number.isInteger(q.semitones)&&q.semitones>=0&&q.semitones<=12&&
+ ['treble','bass'].includes(q.clef)&&Array.isArray(q.notes)&&q.notes.length===2&&
+ q.notes.every(n=>typeof n==='string'&&n.length<=10)&&typeof q.done==='boolean'&&
+ typeof q.mistake==='boolean');
+}
+function makeSet(){
+ const questions=[];
+ for(let i=0;i<10;i++){
+  const chosen=review?.choose(OPTIONS.map(i=>i.semitones),previous);
+  const interval=OPTIONS[chosen??random(OPTIONS.length)];
+  previous=interval.semitones;
+  const clef=i<5?'treble':'bass';
+  // Choose stable, readable ranges for each clef (and their ledger lines).
+  const roots=candidateRoots(clef,interval);
+  if(!roots.length)throw Error('无可用音程音高：'+interval.name);
+  const root=roots[random(roots.length)];
+  questions.push({semitones:interval.semitones,clef,low:root.low,high:root.low+interval.semitones,
+   notes:root.notes,done:false,mistake:false,revealed:false});
+ }
+ set={layoutVersion:2,pos:0,questions};questionAt=Date.now();save();
+}
+function current(){return set?.questions[set.pos]||null;}
+function formatNote(label){
+ const m=/^([A-G])(𝄫|𝄪|♭|♯)?(-?\d+)$/.exec(label);
+ if(!m)throw Error('音符无法记谱：'+label);
+ return {key:m[1].toLowerCase()+'/'+m[3],accidental:ACC[m[2]]||null};
+}
+async function drawScore(){
+ const rootEl=$('staff-interval-score');
+ if(!rootEl||!set)return;
+ const token=++drawSerial;
+ try{
+  const VF=await root.SightVexFlowReady;
+  if(!active||token!==drawSerial||!VF)throw Error('乐谱组件未就绪');
+  if(typeof VF.setFonts==='function')VF.setFonts('Bravura','Academico');
+  const width=Math.max(300,Math.floor(rootEl.clientWidth||340)-4);
+  const frag=document.createDocumentFragment();
+  for(let row=0;row<2;row++){
+   const clef=row===0?'treble':'bass';
+   const host=document.createElement('div');
+   host.className='staff-interval-system';
+   const renderer=new VF.Renderer(host,VF.Renderer.Backends.SVG);
+   renderer.resize(width,112);
+   const ctx=renderer.getContext();
+   const stave=new VF.Stave(7,0,width-14).addClef(clef);
+   const chords=set.questions.slice(row*5,row*5+5).map(q=>{
+    const p=q.notes.map(formatNote);
+    const note=new VF.StaveNote({
+     keys:p.map(x=>x.key),duration:'q',clef,
+     autoStem:true
+    });
+
+    p.forEach((x,i)=>{if(x.accidental)note.addModifier(new VF.Accidental(x.accidental),i);});
+    return note;
+   });
+   const voice=new VF.Voice({numBeats:5,beatValue:4});
+   voice.setStrict(false); // VexFlow 5 accepts five chords as an unbarred exercise.
+   voice.addTickables(chords);
+   new VF.Formatter().joinVoices([voice]).formatToStave([voice],stave);
+   stave.setContext(ctx).draw();
+   voice.draw(ctx,stave);
+   const svg=host.querySelector('svg');
+   if(!svg)throw Error('五线谱 SVG 未生成');
+   // Use the original chord notehead and stem SVG group. No numeric labels.
+   const notesInRow=[...svg.querySelectorAll('.vf-stavenote')];
+   chords.forEach((note,i)=>{
+    const idx=row*5+i;
+    const node=note.getSVGElement?.()||notesInRow[i];
+    if(!node)return;
+    node.dataset.staffQuestion=String(idx);
+    const current=idx===set.pos&&set.pos<10;
+    const wrong=current&&flashing===idx;
+    // Same color-feedback principle as note recognition. The entire chord,
+    // including its stem and both noteheads, is colored together.
+    if(current)node.style.filter=wrong?
+      'brightness(0) saturate(100%) invert(28%) sepia(89%) saturate(2438%) hue-rotate(326deg) brightness(100%)':
+      'brightness(0) saturate(100%) invert(50%) sepia(83%) saturate(402%) hue-rotate(103deg) brightness(90%)';
+   });
+
+   frag.appendChild(host);
+  }
+  if(active&&token===drawSerial)rootEl.replaceChildren(frag);
+ }catch(err){
+  console.error('五线谱和声音程绘制错误',err);
+  if(active&&token===drawSerial)rootEl.textContent='谱面绘制失败：'+err.message;
+ }
+}
+function countCorrect(){return set.questions.filter(q=>q.done&&!q.mistake&&!q.revealed).length;}
+function renderOptions(){
+ const el=$('staff-interval-options'),q=current();
+ el.replaceChildren();
+ for(const rowIndices of ROWS){
+  const row=document.createElement('div');
+  row.className='answer-row'+(rowIndices.length===3?' is-triple':'');
+  for(const semi of rowIndices){
+   const item=OPTIONS[semi],button=document.createElement('button');
+   button.type='button';button.className='answer-button';
+   button.textContent=item.name;button.dataset.answer=String(semi);
+   if(q.done){
+    button.disabled=true;
+    if(semi===q.semitones)button.classList.add('correct-answer');
+   }else{
+    button.addEventListener('click',()=>choose(semi));
+   }
+   row.appendChild(button);
+  }
+  el.appendChild(row);
+ }
+}
+function render(){
+ if(!active||!set)return;
+ const completed=set.pos===10;
+ const wasCompleted=!$('staff-interval-summary').classList.contains('hidden');
+ const q=current();
+ $('staff-interval-count').textContent=String(set.pos);
+ $('staff-interval-correct').textContent=String(countCorrect());
+ $('staff-interval-summary').classList.toggle('hidden',!completed);
+ $('staff-interval-work').classList.remove('hidden');
+ if(completed!==wasCompleted)root.TonaloomMotion.reveal(completed?$('staff-interval-summary'):$('staff-interval-work'));
+ void drawScore();
+ if(completed){
+  $('staff-interval-result').textContent='本组完成：首次答对 '+countCorrect()+' / 10';
+  $('staff-interval-reveal').classList.add('hidden');
+  $('staff-interval-options').replaceChildren();
+  return;
+ }
+ $('staff-interval-reveal').classList.toggle('hidden',q.done);
+ renderOptions();
+}
+async function playCorrect(q){
+ const token=audio.token;
+ try{
+  const ctx=await audio.ready();
+  const samples=await Promise.all([audio.piano(q.low),audio.piano(q.high)]);
+  if(token!==audio.token)return;
+  const t=ctx.currentTime+.035;
+  for(const sample of samples)audio.tone(sample,t,1.05,q.low===q.high?.4:.68,
+   {attack:.014,hold:.85,floor:.001,tail:.04});
+ }catch(err){console.error('钢琴音程播放失败',err);}
+}
+function choose(semi){
+ const q=current();if(!active||!q||q.done)return;
+ if(semi!==q.semitones){
+  if(!q.mistake)q.firstWrong=semi;
+  q.mistake=true;save();
+  flashing=set.pos;void drawScore();
+  clearTimeout(flashTimer);flashTimer=setTimeout(()=>{flashing=-1;if(active)void drawScore();},340);
+  return;
+ }
+ q.done=true;
+ review?.record({actual:q.semitones,chosen:q.mistake?Number.isInteger(q.firstWrong)?q.firstWrong:semi:semi,revealed:false,low:q.low,high:q.high,responseMs:Date.now()-questionAt});
+ save();render();
+ void playCorrect(q);
+ clearTimeout(advanceTimer);advanceTimer=setTimeout(()=>{if(active)next();},950);
+}
+function next(){
+ if(!active||!set||set.pos>=10||!current()?.done)return;
+ set.pos++;questionAt=Date.now();flashing=-1;save();render();
+}
+function reveal(){
+ const q=current();if(!q||q.done)return;
+ q.done=true;q.mistake=true;q.revealed=true;
+ review?.record({actual:q.semitones,chosen:null,revealed:true,low:q.low,high:q.high,responseMs:Date.now()-questionAt});
+ save();render();clearTimeout(advanceTimer);advanceTimer=setTimeout(()=>{if(active)next();},950);
+}
+function openSettings(){
+ if(!active)return;
+ root.TonaloomDailyTasks.open(definition.id);
+ root.TonaloomMotion.open($('staff-interval-settings'));
+}
+function enter(){
+ if(!initialized)return;
+ if(!set||!valid(set))makeSet();
+ // Completion was saved before the feedback timer. Resume beyond completed
+ // questions if navigation or a reload interrupted that timer; never score again.
+ const previousPos=set.pos;
+ while(current()?.done)set.pos++;
+ if(set.pos!==previousPos){clearTimeout(advanceTimer);advanceTimer=null;questionAt=Date.now();save();}
+ active=true;document.body.classList.add('module-active');
+ document.documentElement.classList.remove('practice-scroll-locked');
+ $('home-screen').classList.add('hidden');
+ $('practice').classList.add('hidden');
+ $('sight-practice').classList.add('hidden');
+ $('staff-interval-practice').classList.remove('hidden');
+ $('practice-navigation').classList.remove('hidden');
+ $('practice-mode-title').textContent=definition.name;
+ $('open-settings').classList.remove('hidden');
+ root.scrollTo(0,0);render();
+}
+function leave(){
+ if(!active)return;active=false;audio.stop();drawSerial++;clearTimeout(advanceTimer);clearTimeout(flashTimer);flashing=-1;
+ if($('staff-interval-settings').open)root.TonaloomMotion.close($('staff-interval-settings'));
+ $('staff-interval-practice').classList.add('hidden');
+ $('practice-navigation').classList.add('hidden');
+ $('open-settings').classList.add('hidden');
+ $('home-screen').classList.remove('hidden');
+ document.body.classList.remove('module-active');
+}
+function init(){
+ if(initialized)return;
+ let saved=null;
+ try{saved=JSON.parse(store()?.getItem(KEY)||'null');}catch{}
+ setting.clef='both';
+ if(valid(saved?.set))set=saved.set;
+ if(set&&!repairExisting(set))set=null;
+ review=root.IntervalReview.createReviewManager(store(),REVIEW_KEY);
+ $('staff-interval-reveal').addEventListener('click',reveal);
+ $('staff-interval-next-set').addEventListener('click',()=>{makeSet();render();});
+ $('staff-interval-settings-close').addEventListener('click',()=>root.TonaloomMotion.close($('staff-interval-settings')));
+ $('staff-open-stats').addEventListener('click',()=>{ root.TonaloomMotion.close($('staff-interval-settings'));modules.showStatistics(definition.id); });
+ $('staff-interval-settings-done').addEventListener('click',()=>root.TonaloomMotion.close($('staff-interval-settings')));
+ $('staff-interval-reset').addEventListener('click',()=>{
+  if(!root.confirm('重新开始本组10题？当前进度将被替换。'))return;
+  makeSet();root.TonaloomMotion.close($('staff-interval-settings'));render();
+ });
+ modules.register(definition.id,{enter,leave,openSettings,isActive:()=>active,backup,backupEntries,
+  reviewManager:()=>review,enabled:()=>OPTIONS.map(item=>item.semitones),clearHistory:()=>review.reset()});
+ initialized=true;
+}
+function backup(){return {setting:{clef:setting.clef},set:valid(set)?set:null,review:review?.snapshot()||null};}
+function normalizeBackup(snapshot){
+ if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot))throw Error('音程辨认备份格式不正确');
+ return {setting:{clef:'both'},set:valid(snapshot.set)?snapshot.set:null,
+  review:snapshot.review?root.IntervalReview.normalizeStore(snapshot.review):null};
+}
+function backupEntries(obj){
+ if(!obj[definition.backupField])return [];
+ const snapshot=normalizeBackup(obj[definition.backupField]);
+ const entries=[[KEY,JSON.stringify({setting:snapshot.setting,set:snapshot.set})]];
+ if(snapshot.review)entries.push([REVIEW_KEY,JSON.stringify(snapshot.review)]);
+ return entries;
+}
+function restoreBackup(snapshot){
+ if(!snapshot||typeof snapshot!=='object')return;
+ const next=normalizeBackup(snapshot);
+ if(next.review&&review)review.importJson(JSON.stringify(next.review));
+ setting=next.setting;set=next.set;
+ save();
+}
+root.StaffIntervalTrainer={enter,leave,openSettings,isActive:()=>active,backup,normalizeBackup,restoreBackup,reviewManager:()=>review};
+if(root.IntervalAppReady)init();
+else root.addEventListener('interval-trainer-ready',init,{once:true});
+})(window);

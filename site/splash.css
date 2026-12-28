@@ -1,0 +1,96 @@
+/* 开屏参数：一次很短的呼吸，随后让位给内容。 */
+:root {
+  --splash-motion-duration: .82s;
+  --splash-amplitude: .24;
+  --splash-stagger: 80ms;
+  --splash-hold-duration: .1s;
+  --splash-fade-duration: .16s;
+}
+
+.splash-screen {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--color-bg, #f4f3ee);
+  animation: splash-exit var(--splash-fade-duration) ease-out
+    calc(var(--splash-motion-duration) + var(--splash-stagger) + var(--splash-hold-duration)) forwards;
+}
+
+.splash-mark {
+  display: block;
+  width: min(34vw, 150px, 36vh);
+  height: auto;
+  overflow: visible;
+}
+
+.splash-mark rect {
+  fill: var(--color-accent, #506b5c);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splash-wave var(--splash-motion-duration) cubic-bezier(.2, .72, .25, 1) var(--bar-delay) both;
+}
+
+.splash-mark rect:nth-child(1) { --bar-delay: 0ms; }
+.splash-mark rect:nth-child(2) { --bar-delay: 45ms; }
+.splash-mark rect:nth-child(3) { --bar-delay: 90ms; }
+.splash-mark rect:nth-child(4) { --bar-delay: 135ms; }
+.splash-mark rect:nth-child(5) { --bar-delay: 180ms; }
+.splash-mark rect:nth-child(1),
+.splash-mark rect:nth-child(5) { fill: #8da295; }
+
+@keyframes splash-wave {
+  0% {
+    opacity: 0;
+    transform: scaleY(calc(1 - var(--splash-amplitude)));
+  }
+  8% {
+    opacity: 1;
+    transform: scaleY(calc(1 - var(--splash-amplitude)));
+    animation-timing-function: cubic-bezier(.16, .8, .3, 1);
+  }
+  25% {
+    transform: scaleY(calc(1 + var(--splash-amplitude)));
+    animation-timing-function: cubic-bezier(.5, 0, .72, .28);
+  }
+  42% {
+    transform: scaleY(calc(1 - var(--splash-amplitude)));
+    animation-timing-function: cubic-bezier(.2, .72, .25, 1);
+  }
+  58% {
+    transform: scaleY(calc(1 + var(--splash-amplitude)));
+    animation-timing-function: cubic-bezier(.5, 0, .72, .28);
+  }
+  72% {
+    transform: scaleY(.94);
+    animation-timing-function: cubic-bezier(.2, .72, .25, 1);
+  }
+  82% { transform: scaleY(1.035); }
+  91% { transform: scaleY(.985); }
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes splash-exit {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-screen { display: none; animation: none; }
+  .splash-mark rect { animation: none; }
+
+  .splash-screen.splash-preview-force {
+    display: grid !important;
+    animation: splash-exit var(--splash-fade-duration) ease-out
+      calc(var(--splash-motion-duration) + var(--splash-stagger) + var(--splash-hold-duration)) forwards !important;
+  }
+
+  .splash-screen.splash-preview-force .splash-mark rect {
+    animation: splash-wave var(--splash-motion-duration) cubic-bezier(.2, .72, .25, 1) var(--bar-delay) both !important;
+  }
+}

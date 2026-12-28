@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "Tonaloom",
+  "short_name": "Tonaloom",
+  "description": "Tonaloom · 和声音程、旋律音程、五线谱识谱与谱面音程识别",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f3ee",
+  "theme_color": "#f4f3ee",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icons/icon-192.png?v=2.11.0",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png?v=2.11.0",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# Local test runtimes
+node_modules/
+tools/pydeps/
+__pycache__/
+*.pyc
+
+# Android / Gradle build output and machine-specific SDK path
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+
+# Private signing material (kept in the working folder, never in Git)
+android/keystore/
+android/keystore.properties
+
+# Generated evidence, screenshots and packages
+artifacts/
+tests/__pycache__/
+*.zip
+
+# Editors and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

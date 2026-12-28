@@ -1,0 +1,44 @@
+const path = require('path');
+const fs = require('fs');
+const { chromium } = require('playwright');
+const executablePath = process.env.CHROMIUM_PATH || undefined;
+const url = process.env.SITE_URL || 'http://127.0.0.1:8124/';
+const out = process.argv[2] || path.join(__dirname, '..', 'artifacts', 'before');
+fs.mkdirSync(out, { recursive: true });
+(async () => {
+  const browser = await chromium.launch({ headless: true, executablePath });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  page.on('pageerror', e => console.error('PAGEERROR', e.message));
+  page.on('console', m => { if (m.type() === 'error') console.error('CONSOLE', m.text()); });
+  await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {});
+  await page.waitForFunction('window.IntervalAppReady === true', null, { timeout: 15000 });
+  await page.locator('#splash-screen').waitFor({ state: 'detached', timeout: 6000 }).catch(() => {});
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: path.join(out, 'home.png'), fullPage: true });
+  await page.locator('#home-harmonic').click();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: path.join(out, 'harmonic.png') });
+  await page.locator('.answer-button[data-answer="0"]').click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(out, 'harmonic-answered.png') });
+  await page.locator('#open-settings').click();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: path.join(out, 'settings.png') });
+  await page.locator('#open-stats').click();
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: path.join(out, 'stats.png'), fullPage: false });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+  await page.locator('#back-home').click();
+  await page.waitForTimeout(500);
+  for (const id of ['home-melodic', 'home-sight', 'home-staff-interval', 'home-singing', 'home-harmony-practice', 'home-chord-degree']) {
+    await page.locator('#' + id).click();
+    await page.waitForTimeout(1000);
+    await page.screenshot({ path: path.join(out, id.replace('home-', '') + '.png') });
+    await page.locator('#back-home').click();
+    await page.waitForTimeout(450);
+  }
+  await browser.close();
+  console.log('saved to', out);
+})();
