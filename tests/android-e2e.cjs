@@ -129,7 +129,7 @@ async function main() {
       await page.screenshot({ path: path.join(artifacts, 'android-390-home.png'), fullPage: true });
       assert.equal(await page.locator('.home-category').count(), 3);
       assert.equal(await page.locator('.home-module').count(), 7);
-      assert.match(await page.locator('#app-version').innerText(), /^3\.0\.0/);
+      assert.match(await page.locator('#app-version').innerText(), /^3\.0\.1/);
       assert.equal(await page.locator('#app-build').innerText(), '安卓版');
       assert.equal(await page.locator('#app-build').isVisible(), false);
       assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), 'light');
@@ -367,6 +367,18 @@ async function main() {
       const app = fs.readFileSync(path.join(site, 'app.js'), 'utf8');
       assert.match(app, /format:'interval-trainer-backup', version:3/);
       step('记录契约固定：数据库名、对象仓库、版本号、备份格式版本与 6 个模块存储键均未改');
+    }
+
+    // H. Regression anchor for the 3.0.0 startup crash: the Android asset
+    // stream must be transferred to WebResourceResponse, never closed by the
+    // interceptor before Chromium has consumed it.
+    {
+      const main = fs.readFileSync(path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'java',
+        'com', 'tonaloom', 'app', 'MainActivity.java'), 'utf8');
+      assert.doesNotMatch(main, /try\s*\(\s*InputStream\s+stream\s*=\s*getAssets\(\)\.open/,
+        'shouldInterceptRequest must not close the AssetInputStream in try-with-resources');
+      assert.match(main, /stream = null; \/\/ ownership transferred to the response/);
+      step('启动崩溃回归锚点：离线响应流交给 WebView 接管，不在拦截器中提前关闭');
     }
 
     assert.deepEqual(errors, [], '页面脚本错误：\n' + errors.join('\n'));

@@ -16,6 +16,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -69,6 +70,9 @@ public final class MainActivity extends Activity {
     private String pendingExportName;
     private boolean exitArmed;
     private boolean notificationPermissionRequested;
+    private String lastPlaybackSignature = "";
+    private long lastPlaybackPositionMs = -1;
+    private long lastPlaybackSentAt;
     private BroadcastReceiver mediaCommandReceiver;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable disarmExit = () -> exitArmed = false;
@@ -198,7 +202,13 @@ public final class MainActivity extends Activity {
             if (decoded.isEmpty() || decoded.contains("..") || decoded.indexOf('\0') >= 0) return notFound();
             if (decoded.endsWith("/")) decoded += "index.html";
 
-            try (InputStream stream = getAssets().open(decoded, AssetManager.ACCESS_STREAMING)) {
+            // The WebView owns and closes the response body after it has read it.
+            // Do not use try-with-resources here: closing the AssetInputStream
+            // before returning makes Chromium throw "AssetInputStream is closed"
+            // on its background thread and terminates the whole app process.
+            InputStream stream = null;
+            try {
+                stream = getAssets().open(decoded, AssetManager.ACCESS_STREAMING);
                 String mime = mimeType(decoded);
                 boolean text = mime.startsWith("text/") || mime.contains("javascript")
                         || mime.contains("json") || mime.contains("manifest") || mime.contains("svg");
@@ -206,9 +216,20 @@ public final class MainActivity extends Activity {
                 headers.put("Cache-Control", "no-cache");
                 headers.put("X-Content-Type-Options", "nosniff");
                 headers.put("Access-Control-Allow-Origin", "https://" + LOCAL_HOST);
-                return new WebResourceResponse(mime, text ? "utf-8" : null, 200, "OK", headers, stream);
+                WebResourceResponse response = new WebResourceResponse(
+                        mime, text ? "utf-8" : null, 200, "OK", headers, stream);
+                stream = null; // ownership transferred to the response
+                return response;
             } catch (IOException error) {
                 return notFound();
+            } finally {
+                if (stream != null) {
+                    try {
+                        stream.close();
+                    } catch (IOException ignored) {
+                        // Nothing useful can be done for a failed asset close.
+                    }
+                }
             }
         }
 
@@ -318,6 +339,21 @@ public final class MainActivity extends Activity {
                     releasePlaybackInternal();
                     return;
                 }
+                long durMs = Math.round(Math.max(0, duration) * 1000);
+                long posMs = Math.round(Math.max(0, position) * 1000);
+                String signature = playing + "|" + title + "|" + artist + "|" + durMs
+                        + "|" + hasPrevious + "|" + hasNext;
+                long now = SystemClock.uptimeMillis();
+                // The WebView emits progress about four times per second. One
+                // native update per second is enough for the lock-screen
+                // timeline and avoids needless service intents and metadata
+                // broadcasts. Play/pause/track changes still go through at once.
+                if (signature.equals(lastPlaybackSignature)
+                        && Math.abs(posMs - lastPlaybackPositionMs) < 800
+                        && now - lastPlaybackSentAt < 1800) return;
+                lastPlaybackSignature = signature;
+                lastPlaybackPositionMs = posMs;
+                lastPlaybackSentAt = now;
                 PlaybackService.startOrUpdate(MainActivity.this, playing, title, artist,
                         duration, position, hasPrevious, hasNext);
                 if (playing) requestNotificationPermissionOnce();
@@ -331,6 +367,9 @@ public final class MainActivity extends Activity {
     }
 
     private void releasePlaybackInternal() {
+        lastPlaybackSignature = "";
+        lastPlaybackPositionMs = -1;
+        lastPlaybackSentAt = 0;
         try {
             stopService(new Intent(this, PlaybackService.class));
         } catch (RuntimeException ignored) {

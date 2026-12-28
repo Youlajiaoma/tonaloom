@@ -13,6 +13,7 @@
   const track = () => song?.tracks[index];
   const isMix = () => Array.isArray(track()?.mix);
   const hasGuitar = () => isMix() && track().mix.length === 3;
+  const mediaArtist = () => song && track() && song.title === track().title ? definition.name : song?.title || '';
   const mixSources = (item,entry = song) => item.mix.map(id => entry.stems?.[id] ?? entry.tracks.find(stem => stem.id === id)?.src);
   const hasSource = () => isMix() ? [2,3].includes(mixSources(track()).length) && mixSources(track()).every(src => typeof src === 'string' && src.length > 0)
     : typeof track()?.src === 'string' && track().src.length > 0;
@@ -22,7 +23,7 @@
     const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
     const current = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
     try {
-      bridge.updatePlayback(wantsPlay && !audio.paused, track().title, song.title,
+      bridge.updatePlayback(wantsPlay && !audio.paused, track().title, mediaArtist(),
         duration, current, index > 0, index < song.tracks.length - 1);
     } catch {}
   }
@@ -93,7 +94,7 @@
     const session = root.navigator.mediaSession;
     sessionOwned = true;
     try {
-      if (session && root.MediaMetadata) session.metadata = new root.MediaMetadata({title:track().title,artist:song.title,album:definition.name});
+      if (session && root.MediaMetadata) session.metadata = new root.MediaMetadata({title:track().title,artist:mediaArtist(),album:definition.name});
     } catch {}
     const handlers = {
       play:() => void play(), pause, stop:() => { pause(); seek(0); },
@@ -293,7 +294,9 @@
     audio = $('harmony-audio');
     audio.loop = true;
     mixer = root.TonaloomHarmonyMix.create(audio);
-    warmSongs();
+    // Harmony recordings are prepared when that section is opened instead of
+    // decoding all stems at cold start. The Android WebView then paints HOME
+    // sooner and does not compete with the first-launch storage setup.
     root.addEventListener('online',warmSongs);
     root.navigator.serviceWorker?.addEventListener('controllerchange',warmSongs);
     $('harmony-play').addEventListener('click',() => wantsPlay ? pause() : void play());

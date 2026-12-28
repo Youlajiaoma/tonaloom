@@ -1,16 +1,23 @@
 # Tonaloom · Android 离线版
 
-Tonaloom 的 Android 重写版（3.0.0）：把原 [interval-trainer](https://github.com/Youlajiaoma/interval-trainer) PWA 的完整练习能力装进一个离线 APK。**练习规则、出题、判分、统计、间隔复习和记录格式保持原样；界面改为浅色、低饱和度的极简风格；导出与导入改成 Android 原生文件流程。**
+Tonaloom 的 Android 重写版（3.0.1）：把原 [interval-trainer](https://github.com/Youlajiaoma/interval-trainer) PWA 的完整练习能力装进一个离线 APK。**练习规则、出题、判分、统计、间隔复习和记录格式保持原样；界面改为浅色、低饱和度的极简风格；导出与导入改成 Android 原生文件流程。**
 
-**[下载 Tonaloom v3.0.0 Android APK](artifacts/Tonaloom-v3.0.0-android.apk)** · 约 212 MB（108 段 WAV 已全部放进安装包）
+**[下载 Tonaloom v3.0.1 Android APK](artifacts/Tonaloom-v3.0.1-android.apk)** · 约 212 MB（108 段 WAV 已全部放进安装包）
 
-> 验证边界：已完成原项目全部自动测试、浏览器端交互与视觉验收、APK 签名/对齐/资源一致性检查；**本环境中没有可用的 Android 硬件加速，APK 尚未在真机或可启动的模拟器上实际安装运行**。麦克风、锁屏媒体控制、后台播放等原生交互需在手机上确认，详见 [测试与验收记录](docs/TESTING.md)。
+> **如果你安装过 3.0.0 并遇到点击闪退：直接安装 3.0.1 覆盖即可，不要卸载**（同一包名、同一签名，版本号更高）。3.0.0 的问题是 WebView 读取本地页面时资源流被提前关闭，3.0.1 已修复。本版已在 Android 15 模拟器上实际完成覆盖安装、冷启动、答题、统计、导出/导入、返回键、通知媒体控制和后台播放验证；详细记录见 [测试与验收记录](docs/TESTING.md)。
+
+## 3.0.1 修复说明
+
+- **闪退原因**：WebView 拦截离线资源请求后，原生代码用 `try-with-resources` 提前关闭了 `AssetInputStream`；Chromium 在后台线程读取时抛出 `IllegalStateException: AssetInputStream is closed`，导致整个进程退出。
+- **修复方式**：把输入流所有权交给 `WebResourceResponse`，仅在构造响应失败时由应用关闭。现在首页、练习、统计和导入重载都能正常加载。
+- **顺带改进**：和声练唱的音频准备从「首次打开应用时解码全部歌曲」改为「进入和声练唱时准备」，减少冷启动负担；媒体通知的进度同步限频到约 1 秒一次，并去掉了单曲中重复的艺人行。
 
 ## 安装与升级
 
 - 支持 Android 8.0（API 26）及以上；目标版本 Android 16（API 36）。
 - 把 APK 传到手机后点击安装，按提示允许「安装未知应用」。包名是 `com.tonaloom.app`，与应用商店/其他应用不冲突。
 - 以后升级时，**直接覆盖安装新 APK，不要先卸载**。卸载或「清除应用数据」会删掉 APK 本地的练习记录。
+- 如果你已安装有闪退问题的 3.0.0，也请直接覆盖安装 3.0.1；**不要先卸载 3.0.0**，否则已写入 APK 的数据会一起被删除。
 - 本轮 APK 使用项目自带签名密钥签署；以后重新打包请保留 `android/keystore/` 与 `android/keystore.properties`，否则 Android 会拒绝覆盖安装。详见 [签名与升级](#签名与升级)。
 
 ## 旧记录怎么放进 APK
@@ -100,17 +107,17 @@ cd android
 
 ```powershell
 node tests/run.cjs                                      # 222 通过 / 0 失败（当前本地验收）
-node tests/android-e2e.cjs                              # 8 组 Android 桥接与响应式验收
+node tests/android-e2e.cjs                              # 9 组 Android 桥接、响应式与崩溃回归验收
 node tests/run.cjs --browser-only=staff,daily,motion,singing,harmony
 python -B tests/test_ui_embedded.py
 python -B tests/test_pwa_integration.py                 # 需本地静态服务与 PWA_TEST_URL
 ```
 
-测试结果、证据文件与**未完成项目**见 [测试与验收记录](docs/TESTING.md)。APK 的哈希、签名和资源核对结果在 `artifacts/apk-verification.txt`。
+测试结果、Android 模拟器实测步骤与仍需真机确认的项目见 [测试与验收记录](docs/TESTING.md)。APK 的哈希、签名和资源核对结果在 `artifacts/apk-verification.txt`。
 
 ## 签名与升级
 
-- 应用 ID：`com.tonaloom.app`；版本名 `3.0.0`，versionCode `1`。
+- 应用 ID：`com.tonaloom.app`；版本名 `3.0.1`，versionCode `2`。
 - 当前签名证书：`CN=Tonaloom, OU=Android, O=Tonaloom, L=Local, ST=Local, C=CN`，RSA 2048，APK Signature Scheme v2。
 - 证书 SHA-256：`6c6d2ecc4bacfbb3241b388eb854b68aac6c98a6c90805815d3d7b03473aa8d3`。
 - 同一签名密钥签署的更高 versionCode APK 可以直接覆盖安装并保留 APK 内的 IndexedDB 数据。任何卸载重装前，请先在「练习统计」中导出一份 JSON 到应用之外。

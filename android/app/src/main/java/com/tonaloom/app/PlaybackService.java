@@ -40,6 +40,9 @@ public final class PlaybackService extends Service {
     private String title = "";
     private String artist = "";
     private String notificationKey = "";
+    private String metadataKey = "";
+    private String playbackKey = "";
+    private long lastStatePositionMs = -1;
     private long durationMs;
     private long positionMs;
 
@@ -145,22 +148,35 @@ public final class PlaybackService extends Service {
 
     private void updateSession() {
         if (mediaSession == null) return;
-        MediaMetadata.Builder metadata = new MediaMetadata.Builder()
-                .putString(MediaMetadata.METADATA_KEY_TITLE, title)
-                .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
-                .putString(MediaMetadata.METADATA_KEY_ALBUM, "和声练唱");
-        if (durationMs > 0) metadata.putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs);
-        mediaSession.setMetadata(metadata.build());
         long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE
                 | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_STOP
                 | PlaybackState.ACTION_SEEK_TO;
         if (hasPrevious) actions |= PlaybackState.ACTION_SKIP_TO_PREVIOUS;
         if (hasNext) actions |= PlaybackState.ACTION_SKIP_TO_NEXT;
-        mediaSession.setPlaybackState(new PlaybackState.Builder()
-                .setActions(actions)
-                .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED,
-                        positionMs, playing ? 1f : 0f)
-                .build());
+        String nextMetadata = title + "\n" + artist + "\n" + durationMs;
+        boolean metadataChanged = !nextMetadata.equals(metadataKey);
+        if (metadataChanged) {
+            MediaMetadata.Builder metadata = new MediaMetadata.Builder()
+                    .putString(MediaMetadata.METADATA_KEY_TITLE, title)
+                    .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
+                    .putString(MediaMetadata.METADATA_KEY_ALBUM, "和声练唱");
+            if (durationMs > 0) metadata.putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs);
+            mediaSession.setMetadata(metadata.build());
+            metadataKey = nextMetadata;
+            lastStatePositionMs = -1;
+        }
+        String nextPlayback = playing + "\n" + actions;
+        boolean stateChanged = !nextPlayback.equals(playbackKey);
+        boolean movedEnough = Math.abs(positionMs - lastStatePositionMs) >= 800;
+        if (metadataChanged || stateChanged || movedEnough) {
+            mediaSession.setPlaybackState(new PlaybackState.Builder()
+                    .setActions(actions)
+                    .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED,
+                            positionMs, playing ? 1f : 0f)
+                    .build());
+            playbackKey = nextPlayback;
+            lastStatePositionMs = positionMs;
+        }
     }
 
     private Notification buildNotification() {
