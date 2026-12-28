@@ -10,7 +10,7 @@ const HARMONY_FILES = [...new Set(self.TonaloomHarmonySongs.flatMap(song =>
 const CORE_FILES = [
   './motion.js?v=2.24.0',
   './','./index.html','./styles.css?v=2.24.0','./sight.css?v=2.24.0','./theme.css?v=3.0.0-light','./logic.js','./modules.js?v=2.24.0',
-  './splash.css?v=2.24.0','./splash.js?v=2.24.0',
+  './icons/matcha.svg',
   './review.js?v=2.24.0','./statistics.js?v=2.24.0-popover2','./audio.js?v=2.24.0','./storage.js','./app.js?v=3.0.0-android','./vendor/vexflow-loader.js','./sight.js?v=2.24.0','./staff-interval.js?v=2.24.0','./build-info.js','./build-info.js?v=2.24.0',
   './pwa-register.js','./update.html','./manifest.webmanifest','./vendor/vexflow.js',
   './daily-tasks.js?v=2.24.0','./pitch.js?v=2.24.0','./singing.js?v=2.24.0','./singing.css?v=2.24.0',

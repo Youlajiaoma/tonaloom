@@ -113,6 +113,14 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private volatile int topInsetPx;
+
+    private void updateTopInset(int pixels) {
+        if (topInsetPx == pixels) return;
+        topInsetPx = pixels;
+        webView.evaluateJavascript("window.updateTonaloomInsets?.()", null);
+    }
+
     private void configureWindow() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             getWindow().setDecorFitsSystemWindows(false);
@@ -143,11 +151,13 @@ public final class MainActivity extends Activity {
                 android.graphics.Insets bars = insets.getInsets(
                         WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 android.graphics.Insets ime = insets.getInsets(WindowInsets.Type.ime());
-                view.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+                updateTopInset(bars.top);
+                view.setPadding(bars.left, 0, bars.right, Math.max(bars.bottom, ime.bottom));
             } else {
+                updateTopInset(insets.getSystemWindowInsetTop());
                 view.setPadding(
                         insets.getSystemWindowInsetLeft(),
-                        insets.getSystemWindowInsetTop(),
+                        0,
                         insets.getSystemWindowInsetRight(),
                         Math.max(insets.getSystemWindowInsetBottom(), insets.getStableInsetBottom()));
             }
@@ -296,6 +306,11 @@ public final class MainActivity extends Activity {
     }
 
     private final class NativeBridge {
+        @JavascriptInterface
+        public int getTopInsetPx() {
+            return topInsetPx;
+        }
+
         @JavascriptInterface
         public void exportBackup(String json, String filename) {
             runOnUiThread(() -> {

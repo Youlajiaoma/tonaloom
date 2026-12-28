@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1254 1254">
+<title>抹茶夹心蛋糕</title>
+<rect width="1254" height="1254" fill="#F2F2EC"/>
+<g transform="translate(14 -49)" stroke="#27352F" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+<path id="shadow" transform="translate(20 18)" fill="#27352F" d="M268 658Q273 633 309 610L598 433C758 329 916 433 938 535V839Q938 899 877 904L334 945Q268 950 268 886Z"/>
+<path id="sponge" fill="#90C89B" d="M268 658L938 548V839Q938 899 877 904L334 945Q268 950 268 886Z"/>
+<path id="filling" fill="#FFF7DF" stroke-width="20" d="M268 754C268 789 335 774 499 760S761 727 824 720Q938 706 938 678V757C938 787 814 792 699 809S481 828 391 840Q268 858 268 830Z"/>
+<path id="icing" fill="#C9DF91" d="M269 657Q273 633 309 610L598 433C758 329 916 433 938 535Q948 588 883 598C690 630 463 647 285 672Q264 675 269 657Z"/>
+</g></svg>
