@@ -81,6 +81,10 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            setTaskDescription(new android.app.ActivityManager.TaskDescription(
+                    getString(R.string.app_name), R.mipmap.ic_matcha, getColor(R.color.paper)));
+        }
         setContentView(R.layout.activity_main);
         root = findViewById(R.id.root);
         webView = findViewById(R.id.webview);

@@ -12,7 +12,6 @@ src=src.replace('<link rel="stylesheet" href="sight.css">','<style>'+(root/'sigh
 src=src.replace('<link rel="stylesheet" href="singing.css">','<style>'+(root/'singing.css').read_text(encoding='utf-8')+'</style>')
 src=src.replace('<link rel="stylesheet" href="harmony-practice.css">','<style>'+(root/'harmony-practice.css').read_text(encoding='utf-8')+'</style>')
 src=src.replace('<link rel="stylesheet" href="theme.css">','<style>'+(root/'theme.css').read_text(encoding='utf-8')+'</style>')
-src=src.replace('<link rel="stylesheet" href="splash.css">','<style>'+(root/'splash.css').read_text(encoding='utf-8')+'</style>')
 src=src.replace('<link rel="manifest" href="manifest.webmanifest">','')
 src=re.sub(r'<link rel="(?:icon|apple-touch-icon)"[^>]*>', '',src)
 # This in-page test uses a memory adapter. IndexedDB persistence is separately
@@ -30,7 +29,6 @@ for script in ('motion.js','logic.js','modules.js','assets/piano-samples.js','as
 src=src.replace('<script src="storage.js"></script>', adapter)
 src=src.replace('<script src="app.js"></script>',f'<script>\n{(root/"app.js").read_text(encoding="utf-8")}\n</script>')
 src=src.replace('<script src="pwa-register.js"></script>','')
-src=src.replace('<script src="splash.js" defer></script>','<script>\n'+(root/'splash.js').read_text(encoding='utf-8')+'\n</script>')
 # This embedded-page test covers harmonic practice; notation has its own browser test.
 for script in ('vendor/vexflow-loader.js','sight.js','staff-interval.js'):
     src=src.replace(f'<script src="{script}"></script>','')

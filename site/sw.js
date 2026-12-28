@@ -17,7 +17,7 @@ const CORE_FILES = [
   './chord-degree-data.js?v=2.24.0-cards30-auto-next','./chord-degree.js?v=2.24.0-cards30-auto-next','./chord-degree.css?v=2.24.0-cards30-auto-next',
   './assets/harmony-songs.js?v=2.24.0-local-audio4','./harmony-mix.js?v=2.24.0-local-audio4','./harmony-practice.js?v=2.24.0-local-audio4','./harmony-practice.css?v=2.24.0-local-audio4',
   './assets/piano-samples.js','./assets/melodic-recordings.js',
-  './icons/icon-192.png?v=2.11.0','./icons/icon-512.png?v=2.11.0',
+  './icons/icon-192.png?v=3.2.0','./icons/icon-512.png?v=3.2.0',
   './LICENSE_AUDIO_GPL2.txt','./UPSTREAM_AUDIO_COPYRIGHT.txt','./LICENSE_SIGHT_CLEF.txt','./LICENSE_VEXFLOW_MIT.txt'
 ];
 const AUDIO_FILES = [

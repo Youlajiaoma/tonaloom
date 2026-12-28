@@ -12,8 +12,8 @@
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:icon="@mipmap/ic_matcha"
+        android:roundIcon="@mipmap/ic_matcha_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Tonaloom"
@@ -21,16 +21,25 @@
         android:enableOnBackInvokedCallback="false">
         <activity
             android:name=".MainActivity"
+            android:icon="@mipmap/ic_matcha"
             android:exported="true"
             android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density|fontScale"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.Tonaloom">
+        </activity>
+        <!-- Give launchers a distinct icon cache key while retaining the original task and data. -->
+        <activity-alias
+            android:name=".MatchaLauncher"
+            android:targetActivity=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:icon="@mipmap/ic_matcha">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
         <service
             android:name=".PlaybackService"
             android:exported="false"

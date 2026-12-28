@@ -181,7 +181,7 @@ public final class PlaybackService extends Service {
 
     private Notification buildNotification() {
         Notification.Builder builder = new Notification.Builder(this, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_stat_wave)
+                .setSmallIcon(R.drawable.ic_stat_matcha)
                 .setContentTitle(title)
                 .setContentText(artist)
                 .setContentIntent(contentIntent())
