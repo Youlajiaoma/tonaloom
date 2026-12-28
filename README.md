@@ -2,7 +2,7 @@
 
 Tonaloom 的 Android 重写版（3.0.1）：把原 [interval-trainer](https://github.com/Youlajiaoma/interval-trainer) PWA 的完整练习能力装进一个离线 APK。**练习规则、出题、判分、统计、间隔复习和记录格式保持原样；界面改为浅色、低饱和度的极简风格；导出与导入改成 Android 原生文件流程。**
 
-**[下载 Tonaloom v3.0.1 Android APK](artifacts/Tonaloom-v3.0.1-android.apk)** · 约 212 MB（108 段 WAV 已全部放进安装包）
+**[下载 Tonaloom v3.0.1 Android APK](../../releases/latest)**（GitHub Releases）· 约 212 MB（108 段 WAV 已全部放进安装包；本机安装包在 [artifacts/Tonaloom-v3.0.1-android.apk](artifacts/Tonaloom-v3.0.1-android.apk)）
 
 > **如果你安装过 3.0.0 并遇到点击闪退：直接安装 3.0.1 覆盖即可，不要卸载**（同一包名、同一签名，版本号更高）。3.0.0 的问题是 WebView 读取本地页面时资源流被提前关闭，3.0.1 已修复。本版已在 Android 15 模拟器上实际完成覆盖安装、冷启动、答题、统计、导出/导入、返回键、通知媒体控制和后台播放验证；详细记录见 [测试与验收记录](docs/TESTING.md)。
 
@@ -125,3 +125,9 @@ python -B tests/test_pwa_integration.py                 # 需本地静态服务�
 ## 许可证与资源
 
 原项目程序与文档为 MIT，版权归 `Copyright (c) 2026 youlajiaoma`；第三方音频、乐器采样、VexFlow 字体的授权边界沿用上游，不因 APK 打包而改变。详见 `LICENSE`、`THIRD_PARTY_NOTICES.md` 以及 `site/` 中的各项许可说明。本次 UI 重写与 Android 原生壳不改变上游资源的许可条款。
+
+## 发布到 GitHub 时注意
+
+- APK 约 202 MiB，超过 GitHub 普通 Git 仓库单文件 100 MB 的上限，**不要提交进仓库**；请把 `artifacts/Tonaloom-v3.0.1-android.apk` 附到 GitHub Releases（单文件上限 2 GB），并创建标签 `v3.0.1`。README 顶部的下载按钮已指向本仓库的「最新 Release」。
+- `android/keystore/`、`android/keystore.properties`、`artifacts/`、`node_modules/`、`tools/pydeps/` 已由 `.gitignore` 排除。**签名密钥和口令只留在自己的电脑上，绝不要强行加入 Git**，否则公开仓库后任何人都能用你的签名发布更新。
+- 本仓库已经本地提交，尚未推送到任何远程仓库。
