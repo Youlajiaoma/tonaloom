@@ -29,7 +29,7 @@ vm.runInNewContext(fs.readFileSync(path.join(site,'sw.js'),'utf8'),env);
 (async()=>{
  let installation;handlers.install({waitUntil:p=>{installation=p}});await installation;
  assert([...backend.values()][0].size>=13);
- assert(backend.has('interval-trainer-pwa-v3.3.0-local-audio4-light1-cards30'),'cache name should match the app version, build and resource revision');
+ assert(backend.has('interval-trainer-pwa-v3.4.0-local-audio4-light1-cards30'),'cache name should match the app version, build and resource revision');
  const harmony=backend.get('interval-trainer-harmony-recordings-v1');
  const songs=selfObj.TonaloomHarmonySongs.flatMap(song=>Object.values(song.stems));
  assert.equal(harmony.size,songs.length,'歌曲未播放前，安装阶段就必须下载全部音轨');

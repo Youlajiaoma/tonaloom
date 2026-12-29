@@ -19,27 +19,53 @@
     try { return normalize(JSON.parse((storage || root.IntervalPwaStorageAdapter)?.getItem(key) || 'null')); }
     catch { return normalize(null); }
   }
-  function answered(module, now) {
+  function todayStats(module, now) {
     const today = root.IntervalReview.dayKey(now);
     const keys = module.dailyReviewKeys?.length ? module.dailyReviewKeys : module.reviews.map(item => item.key);
     return keys.reduce((total,reviewKey) => {
       const saved = storage?.getItem(reviewKey), previous = counts.get(reviewKey);
-      if (previous && previous.saved === saved && previous.day === today) return total + previous.count;
-      let count = 0;
+      if (previous && previous.saved === saved && previous.day === today) {
+        total.count += previous.count;
+        total.correct += previous.correct;
+        return total;
+      }
+      let count = 0, correct = 0;
       try {
-        const value = JSON.parse(saved || 'null')?.daily?.[today]?.answered;
+        const row = JSON.parse(saved || 'null')?.daily?.[today];
+        const value = row?.answered;
         if (Number.isSafeInteger(value) && value >= 0) count = value;
+        if (Number.isSafeInteger(row?.correct) && row.correct >= 0 && row.correct <= count) correct = row.correct;
       } catch { /* Existing record recovery handles invalid saved data. */ }
-      counts.set(reviewKey,{saved,day:today,count});
-      return total + count;
-    },0);
+      counts.set(reviewKey,{saved,day:today,count,correct});
+      total.count += count;
+      total.correct += correct;
+      return total;
+    },{count:0,correct:0});
   }
   function progress(id, now = Date.now(), config = settings()) {
-    const module = modules.get(id), goal = config[id], count = goal.enabled ? answered(module,now) : 0;
+    const module = modules.get(id), goal = config[id], count = goal.enabled ? todayStats(module,now).count : 0;
     return {...goal,count,complete:goal.enabled && count >= goal.target};
   }
   function description(item) {
     return `今日任务${item.complete ? '已完成' : '未完成'}：${item.count}/${item.target} 题`;
+  }
+  function renderToday(module) {
+    const {count,correct} = todayStats(module,Date.now());
+    const accuracy = count ? Math.round(correct * 100 / count) + '%' : '—';
+    if (module.hearing) {
+      $('correct-number').textContent = String(correct);
+      $('answered-number').textContent = String(count);
+      $('accuracy-number').textContent = accuracy;
+    } else if (module.id === 'sight') {
+      $('sight-correct').textContent = String(correct);
+      $('sight-answered').textContent = String(count);
+      $('sight-accuracy').textContent = accuracy;
+    } else if (module.id === 'staff') {
+      $('staff-interval-correct').textContent = String(correct);
+      $('staff-interval-answered').textContent = String(count);
+    } else if (module.id === 'chord-degree') {
+      $('chord-today').textContent = String(count);
+    }
   }
   function render() {
     if (!storage) return;
@@ -53,7 +79,8 @@
     }
     const active = modules.list.map(module => modules.get(module.id)).find(module => module.isActive?.());
     const item = active ? progress(active.id,Date.now(),config) : null, indicator = $('daily-practice-check');
-    indicator.classList.toggle('hidden',!item?.enabled);
+    indicator.classList.toggle('hidden',!item?.complete);
+    if (active) renderToday(active);
     indicator.classList.toggle('is-complete',Boolean(item?.complete));
     indicator.setAttribute('aria-label',item?.enabled ? description(item) : '');
     indicator.setAttribute('title',item?.enabled ? description(item) : '');

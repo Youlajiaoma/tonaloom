@@ -164,7 +164,6 @@ function render(){
  const wasCompleted=!$('staff-interval-summary').classList.contains('hidden');
  const q=current();
  $('staff-interval-count').textContent=String(set.pos);
- $('staff-interval-correct').textContent=String(countCorrect());
  $('staff-interval-summary').classList.toggle('hidden',!completed);
  $('staff-interval-work').classList.remove('hidden');
  if(completed!==wasCompleted)root.TonaloomMotion.reveal(completed?$('staff-interval-summary'):$('staff-interval-work'));

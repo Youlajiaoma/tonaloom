@@ -81,7 +81,7 @@ for (const id of ids) test(`${id} 达标立即点亮，主页同步打勾，达�
   assert.equal(progress(app,id).count,9); assert(!progress(app,id).complete);
   const entry = app.window.TonaloomModules.get(id).homeId;
   await app.click(entry);
-  assert(!app.get('daily-practice-check').classList.contains('hidden'));
+  assert(app.get('daily-practice-check').classList.contains('hidden'));
   assert(!app.get('daily-practice-check').classList.contains('is-complete'));
   async function answer() {
     if (id === 'harmonic' || id === 'melodic') await app.answer('answer-grid',id === 'harmonic' ? 4 : 7);
@@ -91,7 +91,10 @@ for (const id of ids) test(`${id} 达标立即点亮，主页同步打勾，达�
       await app.answer('staff-interval-options',current.questions[current.pos].semitones);
     }
   }
-  await answer(); assert.equal(progress(app,id).count,10); assert(progress(app,id).complete);
+  await answer(); assert.equal(progress(app,id).count,10);
+  assert(!app.get('daily-practice-check').classList.contains('hidden'));
+  const totalId = id === 'sight' ? 'sight-answered' : id === 'staff' ? 'staff-interval-answered' : 'answered-number';
+  assert.equal(app.get(totalId).textContent,'10'); assert(progress(app,id).complete);
   assert(app.get('daily-practice-check').classList.contains('is-complete'));
   if (id === 'harmonic' || id === 'melodic') await app.click('next-question');
   else if (id === 'staff') await app.advance(1000);
@@ -173,4 +176,20 @@ test('rapid daily-goal taps all persist',async t => {
   await app.settle();
   assert.equal(app.get('daily-harmonic-target').textContent,'30');
   assert.equal(progress(app,'harmonic').target,30);
+});
+
+test('不设置每日任务也显示今天的记录，重开和跨天后同步',async t => {
+  const database = createMemoryDatabase(), app = await appFor(t,{database});
+  await app.click('home-harmonic');
+  await app.click('reveal-answer');
+  await app.storage.flush();
+  const next = await appFor(t,{database});
+  await next.click('home-harmonic');
+  assert.equal(next.get('answered-number').textContent,'1');
+  assert.equal(next.get('accuracy-number').textContent,'0%');
+  assert(next.get('daily-practice-check').classList.contains('hidden'));
+  const d = new Date(next.clock.now);
+  await next.advance(new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()-next.clock.now+30);
+  assert.equal(next.get('answered-number').textContent,'0');
+  assert.equal(next.get('accuracy-number').textContent,'—');
 });

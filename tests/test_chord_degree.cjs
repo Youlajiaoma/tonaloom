@@ -77,6 +77,7 @@ test('30张闪卡只显示音名，首次揭晓记数，全部翻开后自动进
   await app.click('home-chord-degree');
   assert.equal(app.get('practice-mode-title').textContent,'调内和弦');
   assert(app.window.document.body.classList.contains('chord-degree-active'));
+  assert.equal(app.get('chord-today').textContent,'0');
   const cards = app.get('chord-degree-grid').querySelectorAll('button');
   assert.equal(cards.length,30);
   assert.match(readSource('chord-degree.css'),/grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/,
@@ -147,6 +148,7 @@ test('30张闪卡只显示音名，首次揭晓记数，全部翻开后自动进
   assert(levels()[6].disabled);
   assert.equal(app.get('degree-range').textContent,'出题范围：1 个调 × 1 个级数');
   await app.click('daily-chord-degree-plus');
+  assert.equal(app.get('chord-today').textContent,'31');
   const saved = app.window.TonaloomModules.get('chord-degree').backup();
   assert.deepEqual(JSON.parse(JSON.stringify(saved.settings.keys)),['D']);
   assert.deepEqual([...saved.settings.degrees],[7]);

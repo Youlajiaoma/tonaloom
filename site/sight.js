@@ -383,8 +383,6 @@ function render(){
  const note=currentNote();
  if(note&&note.questionStartedAt==null){note.questionStartedAt=Date.now();save(SESSION_KEY,session);}
  $('sight-count').textContent=String(Math.min(20,session.pos+1)).padStart(2,'0');
- $('sight-correct').textContent=String(session.correct);
- $('sight-accuracy').textContent=session.pos?`${Math.round(session.correct/session.pos*100)}%`:'—';
  void renderScore(); renderKeyboard();
  $('sight-reveal').classList.toggle('hidden',finished); $('sight-reveal').disabled=busy;
  $('sight-keys').classList.toggle('hidden',finished);

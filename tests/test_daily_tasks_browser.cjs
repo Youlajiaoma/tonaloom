@@ -63,7 +63,7 @@ const controls = {
       });
       for (const id of ids) {
         const c=controls[id]; await page.click('#'+c.home);
-        assert(await page.locator('#daily-practice-check').isVisible());
+        assert(await page.locator('#daily-practice-check').isHidden());
         assert(!await page.locator('#daily-practice-check').evaluate(element=>element.classList.contains('is-complete')));
         const reveal=id==='sight'?'#sight-reveal':id==='staff'?'#staff-interval-reveal':'#reveal-answer';
         const left=await page.locator(reveal).boundingBox();

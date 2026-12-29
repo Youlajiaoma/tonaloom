@@ -66,7 +66,7 @@
   const harmonicReview = window.IntervalReview.createReviewManager(storage);
   const melodicReview = window.IntervalReview.createReviewManager(storage, window.IntervalPwaStorage.MELODY_KEY, {directional:true});
   let review = activeMode === 'melodic' ? melodicReview : harmonicReview;
-  const sessions = {harmonic:{questionNo:0,correct:0,answered:0},melodic:{questionNo:0,correct:0,answered:0}};
+  const sessions = {harmonic:{questionNo:0},melodic:{questionNo:0}};
   const recordedInstruments = Object.keys(recordedLibrary.instruments);
   const timbreNames = recordedLibrary.instruments;
   let statsUi = null;
@@ -243,13 +243,6 @@
     $('confirm-answer').addEventListener('change', () => {
       settings.confirmAnswer = $('confirm-answer').checked; persist();
       if (!state.submitted) { renderAnswerCaption(); drawAnswerButtons(); }
-    });
-    $('reset-stats').addEventListener('click', () => {
-      if (!window.confirm('确定清空成绩并从第一题重新开始吗？')) return;
-      const sess=sessions[settings.mode];sess.questionNo=0;sess.correct=0;sess.answered=0; state.previous = null;
-      if(currentScreen==='practice') newQuestion();
-      else {state.current=null;currentQuestionMode=null;}
-      motion.close($('settings-dialog')); toast('本次计数已清零，历史记录保留');
     });
     const dialog = $('settings-dialog');
     dialog.addEventListener('close', () => {
@@ -470,9 +463,7 @@
   function updateStats() {
     const session=sessions[settings.mode];
     $('question-number').textContent = String(session.questionNo).padStart(2, '0');
-    $('correct-number').textContent = String(session.correct);
-    $('answered-number').textContent = String(session.answered);
-    $('accuracy-number').textContent = session.answered ? `${Math.round(100 * session.correct / session.answered)}%` : '—';
+    window.TonaloomDailyTasks.render();
   }
   function setAudioStatus(text) { $('audio-status').textContent = text; }
   function stopVoices() {
@@ -535,9 +526,6 @@
     state.submitted = true;
     state.revealed = Boolean(revealed);
     if (state.revealed) state.selected = null;
-    const session = sessions[settings.mode];
-    session.answered++;
-    if (!state.revealed && state.selected === state.current.semitones) session.correct++;
     const recorded=review.record({ actual: state.current.semitones, chosen: state.selected,
       revealed: state.revealed, hinted: hintUsed,
       low: state.current.low, high: state.current.high,
@@ -558,7 +546,6 @@
       state.lastWrongReceipt=null;$('undo-answer').classList.add('hidden');
       toast('记录已更新，无法撤销这次作答');return;
     }
-    sessions[settings.mode].answered=Math.max(0,sessions[settings.mode].answered-1);
     state.selected=null;state.submitted=false;state.revealed=false;state.lastWrongReceipt=null;
     $('reveal-answer').classList.remove('hidden');
     $('undo-answer').classList.add('hidden');$('next-question').classList.add('hidden');

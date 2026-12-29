@@ -19,14 +19,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon-192.png?v=3.3.0" type="image/png">
-  <link rel="apple-touch-icon" href="icons/icon-192.png?v=3.3.0">
+  <link rel="icon" href="icons/icon-192.png?v=3.4.0" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png?v=3.4.0">
   <link rel="stylesheet" href="styles.css?v=2.24.0">
   <link rel="stylesheet" href="sight.css?v=2.24.0">
   <link rel="stylesheet" href="singing.css?v=2.24.0">
   <link rel="stylesheet" href="harmony-practice.css?v=2.24.0-local-audio4">
   <link rel="stylesheet" href="chord-degree.css?v=2.24.0-cards30-auto-next">
-  <link rel="stylesheet" href="theme.css?v=3.3.0-home">
+  <link rel="stylesheet" href="theme.css?v=3.4.0-home">
 </head>
 <body>
   <div class="app-viewport"><div class="app-shell">
@@ -36,7 +36,7 @@
         <h1>Tonaloom</h1>
       </div>
       <div class="app-version" aria-label="程序版本和构建编号">
-        <span id="app-version">3.3.0</span>
+        <span id="app-version">3.4.0</span>
         <span id="app-build">本地开发版</span>
       </div>
     </header>
@@ -98,9 +98,9 @@
     </nav>
 
     <main class="practice hidden" id="practice">
-      <div class="practice-meta" aria-label="本次练习统计">
+      <div class="practice-meta" aria-label="今日练习统计">
         <span>第 <strong id="question-number">01</strong> 题</span>
-        <span>答对 <strong id="correct-number">0</strong>/<strong id="answered-number">0</strong> · <strong id="accuracy-number">—</strong></span>
+        <span>今日答对 <strong id="correct-number">0</strong>/<strong id="answered-number">0</strong> · <strong id="accuracy-number">—</strong></span>
       </div>
 
       <div class="audio-toolbar" aria-label="音程播放操作">
@@ -128,10 +128,11 @@
       </section>
     </main>
     <main id="chord-degree-practice" class="chord-degree-practice hidden" aria-label="调内和弦闪卡练习">
+      <div class="practice-meta"><span>今日闪卡 <strong id="chord-today">0</strong> 张</span></div>
       <div id="chord-degree-grid" class="chord-degree-grid" role="group" aria-label="30张调内和弦闪卡"></div>
     </main>
     <main id="sight-practice" class="sight-practice hidden" aria-label="五线谱识谱练习">
-      <div class="sight-meta"><span>第 <strong id="sight-count">01</strong>/20 音</span><span>答对 <strong id="sight-correct">0</strong> · <strong id="sight-accuracy">—</strong></span></div>
+      <div class="sight-meta"><span>第 <strong id="sight-count">01</strong>/20 音</span><span>今日答对 <strong id="sight-correct">0</strong>/<strong id="sight-answered">0</strong> · <strong id="sight-accuracy">—</strong></span></div>
       <div id="sight-score" class="sight-score" aria-label="20个五线谱音符"></div>
       <p id="sight-warning" class="sight-warning" role="status" aria-live="polite"></p>
       <div id="sight-keys" class="sight-keyboard" role="group" aria-label="选择当前音名"></div>
@@ -142,7 +143,7 @@
       </div>
     </main>
     <main id="staff-interval-practice" class="staff-interval-practice hidden" aria-label="音程辨认">
-      <div class="staff-interval-meta"><span>已完成 <strong id="staff-interval-count">0</strong> / 10</span><span>首次答对 <strong id="staff-interval-correct">0</strong></span></div>
+      <div class="staff-interval-meta"><span>已完成 <strong id="staff-interval-count">0</strong> / 10</span><span>今日首次答对 <strong id="staff-interval-correct">0</strong>/<strong id="staff-interval-answered">0</strong></span></div>
       <div id="staff-interval-work">
         <div id="staff-interval-score" class="staff-interval-score" aria-label="两行五线谱，每行五个和声音程"></div>
         <div id="staff-interval-options" class="staff-interval-options" role="group" aria-label="选择音程名称"></div>
@@ -254,7 +255,6 @@
           <span><strong>练习统计</strong></span><span aria-hidden="true">›</span>
         </button>
       </section>
-      <details class="more-details"><summary>其他</summary><button class="reset-link" id="reset-stats" type="button">清空本次答题统计</button><div id="license-placeholder"></div></details>
     </div>
     <div class="settings-footer"><button class="settings-done" id="settings-done" type="button">完成</button></div>
   </dialog>
