@@ -140,9 +140,16 @@ test('30张闪卡只显示音名，首次揭晓记数，全部翻开后自动进
   }
   const lastKey = app.get('chord-degree-key-options').querySelectorAll('button').find(button => button.dataset.key === 'D');
   assert(lastKey.disabled,'至少保留一个可练习的大调');
+  const levels = () => app.get('degree-options').querySelectorAll('button');
+  assert.equal(levels().length,7);
+  for (let i = 0; i < 6; i++) levels()[i].click();
+  await app.settle();
+  assert(levels()[6].disabled);
+  assert.equal(app.get('degree-range').textContent,'出题范围：1 个调 × 1 个级数');
   await app.click('daily-chord-degree-plus');
   const saved = app.window.TonaloomModules.get('chord-degree').backup();
   assert.deepEqual(JSON.parse(JSON.stringify(saved.settings.keys)),['D']);
+  assert.deepEqual([...saved.settings.degrees],[7]);
   assert.equal(saved.settings.mode,'chord-to-degree');
   assert.equal(app.window.TonaloomDailyTasks.progress('chord-degree',app.clock.now).target,10);
   assert.equal(app.window.TonaloomDailyTasks.progress('chord-degree',app.clock.now).count,31);
@@ -157,6 +164,7 @@ test('30张闪卡只显示音名，首次揭晓记数，全部翻开后自动进
   const reloaded = await createApp({database:app.database}); t.after(() => reloaded.assertNoErrors());
   const restored = reloaded.window.TonaloomModules.get('chord-degree').backup();
   assert.equal(restored.history.totalAnswers,31,'刷新后保留闪卡练习量');
+  assert.deepEqual([...restored.settings.degrees],[7]);
   assert.deepEqual(JSON.parse(JSON.stringify(restored.settings.keys)),JSON.parse(JSON.stringify(saved.settings.keys)),'刷新后保留所选调');
   const target = await createApp(); t.after(() => target.assertNoErrors());
   await target.importBackup(backup);
@@ -170,4 +178,15 @@ test('30张闪卡只显示音名，首次揭晓记数，全部翻开后自动进
     JSON.parse(JSON.stringify(saved.settings.keys)),'清空练习统计应保留调的设置');
   await app.click('back-home');
   assert(!app.window.document.body.classList.contains('chord-degree-active'),'退出模块后清除手机铺满布局状态');
+});
+
+test('两个方向都只从所选调和级数的组合中出题',() => {
+  const data = catalog();
+  for (const mode of ['degree-to-chord','chord-to-degree']) {
+    const group = data.createGroup(mode,['C','G'],Math.random,30,[1,4,5]);
+    assert.equal(group.length,30);
+    assert.deepEqual(new Set(group.map(q => q.keyId + (q.degree + 1))),new Set(['C1','C4','C5','G1','G4','G5']));
+    assert(data.createGroup(mode,['D'],Math.random,30,[7]).every(q => q.degree === 6));
+    assert.throws(() => data.createGroup(mode,['D'],Math.random,30,[]));
+  }
 });

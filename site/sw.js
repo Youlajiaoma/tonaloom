@@ -9,7 +9,7 @@ const HARMONY_FILES = [...new Set(self.TonaloomHarmonySongs.flatMap(song =>
   [...Object.values(song.stems || {}),...song.tracks.map(track => track.src)].filter(src => typeof src === 'string' && src.startsWith('assets/harmony-practice/'))))];
 const CORE_FILES = [
   './motion.js?v=2.24.0',
-  './','./index.html','./styles.css?v=2.24.0','./sight.css?v=2.24.0','./theme.css?v=3.0.0-light','./logic.js','./modules.js?v=2.24.0',
+  './','./index.html','./styles.css?v=2.24.0','./sight.css?v=2.24.0','./theme.css?v=3.3.0-home','./logic.js','./modules.js?v=2.24.0',
   './icons/matcha.svg',
   './review.js?v=2.24.0','./statistics.js?v=2.24.0-popover2','./audio.js?v=2.24.0','./storage.js','./app.js?v=3.0.0-android','./vendor/vexflow-loader.js','./sight.js?v=2.24.0','./staff-interval.js?v=2.24.0','./build-info.js','./build-info.js?v=2.24.0',
   './pwa-register.js','./update.html','./manifest.webmanifest','./vendor/vexflow.js',
@@ -17,7 +17,7 @@ const CORE_FILES = [
   './chord-degree-data.js?v=2.24.0-cards30-auto-next','./chord-degree.js?v=2.24.0-cards30-auto-next','./chord-degree.css?v=2.24.0-cards30-auto-next',
   './assets/harmony-songs.js?v=2.24.0-local-audio4','./harmony-mix.js?v=2.24.0-local-audio4','./harmony-practice.js?v=2.24.0-local-audio4','./harmony-practice.css?v=2.24.0-local-audio4',
   './assets/piano-samples.js','./assets/melodic-recordings.js',
-  './icons/icon-192.png?v=3.2.0','./icons/icon-512.png?v=3.2.0',
+  './icons/icon-192.png?v=3.3.0','./icons/icon-512.png?v=3.3.0',
   './LICENSE_AUDIO_GPL2.txt','./UPSTREAM_AUDIO_COPYRIGHT.txt','./LICENSE_SIGHT_CLEF.txt','./LICENSE_VEXFLOW_MIT.txt'
 ];
 const AUDIO_FILES = [

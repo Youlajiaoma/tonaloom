@@ -67,25 +67,31 @@
     const normalized = Number.isFinite(value) ? Math.max(0,Math.min(.999999999999,value)) : 0;
     return Math.floor(normalized * length);
   }
-  function candidatesFor(mode,selectedKeyIds) {
+  const degrees = Object.freeze(degreeNames.map((_,i) => i + 1));
+  function validDegrees(ids) {
+    return Array.isArray(ids) && ids.length > 0 && new Set(ids).size === ids.length &&
+      ids.every(id => degrees.includes(id));
+  }
+  function candidatesFor(mode,selectedKeyIds,selectedDegrees = degrees) {
+    if (!validDegrees(selectedDegrees)) throw new RangeError('练习级数无效');
     if (mode !== 'degree-to-chord' && mode !== 'chord-to-degree') throw new RangeError('练习方向无效');
     const candidates = [];
     for (const keyId of normalizeKeyIds(selectedKeyIds)) {
-      for (let degree = 0; degree < 7; degree++) candidates.push({keyId,degree});
+      for (const level of selectedDegrees) candidates.push({keyId,degree:level - 1});
     }
     return candidates;
   }
-  function createQuestion(mode,selectedKeyIds,random = Math.random,previous = null) {
-    const candidates = candidatesFor(mode,selectedKeyIds);
+  function createQuestion(mode,selectedKeyIds,random = Math.random,previous = null,selectedDegrees) {
+    const candidates = candidatesFor(mode,selectedKeyIds,selectedDegrees);
     const eligible = candidates.length > 1 && previous
       ? candidates.filter(card => card.keyId !== previous.keyId || card.degree !== previous.degree)
       : candidates;
     const {keyId,degree} = eligible[randomIndex(eligible.length,random)];
     return questionFor(mode,keyId,degree);
   }
-  function createGroup(mode,selectedKeyIds,random = Math.random,size = 30) {
+  function createGroup(mode,selectedKeyIds,random = Math.random,size = 30,selectedDegrees) {
     if (!Number.isSafeInteger(size) || size < 1) throw new RangeError('闪卡组数量无效');
-    const candidates = candidatesFor(mode,selectedKeyIds), group = [];
+    const candidates = candidatesFor(mode,selectedKeyIds,selectedDegrees), group = [];
     let previous = null;
     while (group.length < size) {
       const deck = [...candidates];
@@ -106,5 +112,5 @@
     }
     return Object.freeze(group);
   }
-  root.TonaloomChordDegreeData = Object.freeze({keys,degreeNames,normalizeKeyIds,createQuestion,createGroup});
+  root.TonaloomChordDegreeData = Object.freeze({keys,degreeNames,degrees,validDegrees,normalizeKeyIds,createQuestion,createGroup});
 })(window);

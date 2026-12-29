@@ -19,14 +19,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon-192.png?v=3.2.0" type="image/png">
-  <link rel="apple-touch-icon" href="icons/icon-192.png?v=3.2.0">
+  <link rel="icon" href="icons/icon-192.png?v=3.3.0" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png?v=3.3.0">
   <link rel="stylesheet" href="styles.css?v=2.24.0">
   <link rel="stylesheet" href="sight.css?v=2.24.0">
   <link rel="stylesheet" href="singing.css?v=2.24.0">
   <link rel="stylesheet" href="harmony-practice.css?v=2.24.0-local-audio4">
   <link rel="stylesheet" href="chord-degree.css?v=2.24.0-cards30-auto-next">
-  <link rel="stylesheet" href="theme.css?v=3.0.0-light">
+  <link rel="stylesheet" href="theme.css?v=3.3.0-home">
 </head>
 <body>
   <div class="app-viewport"><div class="app-shell">
@@ -36,7 +36,7 @@
         <h1>Tonaloom</h1>
       </div>
       <div class="app-version" aria-label="程序版本和构建编号">
-        <span id="app-version">3.2.0</span>
+        <span id="app-version">3.3.0</span>
         <span id="app-build">本地开发版</span>
       </div>
     </header>
@@ -316,6 +316,11 @@
         <div class="settings-section-title"><h3>本次练习的调</h3><span id="chord-degree-selected-count">已选 15 个调</span></div>
         <div class="chord-degree-key-heading"><span>选择一个或多个大调</span><button id="chord-degree-select-all" class="subtle-button" type="button">全选</button></div>
         <div id="chord-degree-key-options" class="chord-degree-key-options" role="group" aria-label="选择练习的大调"></div>
+      </section>
+      <section class="settings-section">
+        <div class="settings-section-title"><h3>本次练习的级数</h3><span id="degree-selected-count"></span></div>
+        <div class="chord-degree-key-heading"><span id="degree-range" aria-live="polite"></span><button id="degree-select-all" class="subtle-button" type="button">全选</button></div>
+        <div id="degree-options" class="chord-degree-key-options" role="group" aria-label="选择练习的级数"></div>
         <p id="chord-degree-settings-error" class="daily-tasks-error hidden" role="alert"></p>
       </section>
       <section class="settings-section daily-task-section" id="daily-chord-degree-settings">

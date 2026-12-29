@@ -16,6 +16,7 @@
     const raw = validObject(value) ? value : {};
     const keyIds = Array.isArray(raw.keys) ? [...new Set(raw.keys.filter(id => data.keys.some(key => key.id === id)))] : [];
     return {
+      degrees:data.validDegrees(raw.degrees) ? raw.degrees : [...data.degrees],
       keys:keyIds.length ? keyIds : data.keys.map(key => key.id),
       mode:raw.mode === 'chord-to-degree' ? 'chord-to-degree' : 'degree-to-chord'
     };
@@ -139,7 +140,7 @@
   }
   function startNewGroup() {
     cancelGroupAdvance();
-    questions = data.createGroup(mode,preferences.keys,Math.random,groupSize);
+    questions = data.createGroup(mode,preferences.keys,Math.random,groupSize,preferences.degrees);
     revealed = Array(groupSize).fill(false);
     seen = Array(groupSize).fill(false);
     renderGroup();
@@ -167,32 +168,42 @@
     renderMode();
     if (active) startNewGroup();
   }
-  function renderKeys() {
-    const area = $('chord-degree-key-options');
+  function renderOptions(field,options,areaId,countId,allId,unit) {
+    const area = $(areaId), selected = preferences[field];
     area.replaceChildren();
-    for (const key of data.keys) {
+    for (const {id,label} of options) {
       const button = document.createElement('button');
-      button.type = 'button'; button.className = 'chord-degree-key'; button.textContent = `${key.label}调`;
-      button.dataset.key = key.id;
-      const selected = preferences.keys.includes(key.id);
-      button.disabled = selected && preferences.keys.length === 1;
-      button.setAttribute('aria-pressed',String(selected));
+      button.type = 'button';
+      button.className = 'chord-degree-key';
+      button.textContent = label + unit;
+      button.dataset[field === 'keys' ? 'key' : 'degree'] = String(id);
+      const checked = selected.includes(id);
+      button.disabled = checked && selected.length === 1;
+      button.setAttribute('aria-pressed',String(checked));
       button.addEventListener('click',() => {
-        const selected = preferences.keys.includes(key.id);
-        if (selected && preferences.keys.length === 1) return;
-        preferences.keys = selected ? preferences.keys.filter(id => id !== key.id) : [...preferences.keys,key.id];
-        persistPreferences(); renderKeys();
-        if (active) startNewGroup();
+        if (checked && selected.length === 1) return;
+        updateRange(field,checked ? selected.filter(item => item !== id) : [...selected,id]);
       });
       area.appendChild(button);
     }
-    $('chord-degree-selected-count').textContent = `已选 ${preferences.keys.length} 个调`;
-    $('chord-degree-select-all').disabled = preferences.keys.length === data.keys.length;
-    $('chord-degree-select-all').setAttribute('aria-pressed',String(preferences.keys.length === data.keys.length));
+    $(countId).textContent = '已选 ' + selected.length + ' 个' + (field === 'keys' ? '调' : '级数');
+    $(allId).disabled = selected.length === options.length;
+    $(allId).setAttribute('aria-pressed',String($(allId).disabled));
+  }
+  function renderRange() {
+    renderOptions('keys',data.keys,'chord-degree-key-options','chord-degree-selected-count','chord-degree-select-all','调');
+    renderOptions('degrees',data.degrees.map(id => ({id,label:String(id)})),'degree-options','degree-selected-count','degree-select-all','级');
+    $('degree-range').textContent = '出题范围：' + preferences.keys.length + ' 个调 × ' + preferences.degrees.length + ' 个级数';
+  }
+  function updateRange(field,values) {
+    preferences[field] = values;
+    persistPreferences();
+    renderRange();
+    if (active) startNewGroup();
   }
   function openSettings() {
     cancelGroupAdvance();
-    renderKeys();
+    renderRange();
     renderMode();
     $('chord-degree-settings-error').classList.add('hidden');
     root.TonaloomDailyTasks.open(definition.id);
@@ -227,6 +238,7 @@
     if (value === undefined) return [];
     if (!validObject(value) || !validObject(value.settings) || !Array.isArray(value.settings.keys) ||
       value.settings.keys.length === 0 || value.settings.keys.some(id => !data.keys.some(key => key.id === id)) ||
+      (value.settings.degrees !== undefined && !data.validDegrees(value.settings.degrees)) ||
       new Set(value.settings.keys).size !== value.settings.keys.length ||
       !['degree-to-chord','chord-to-degree'].includes(value.settings.mode) || !validObject(value.history)) {
       throw Error('调内和弦的闪卡设置或练习记录不正确');
@@ -243,10 +255,8 @@
     $('stats-dialog').addEventListener('close',scheduleGroupAdvance);
     $('chord-degree-mode-forward').addEventListener('click',() => setMode('degree-to-chord'));
     $('chord-degree-mode-reverse').addEventListener('click',() => setMode('chord-to-degree'));
-    $('chord-degree-select-all').addEventListener('click',() => {
-      preferences.keys = data.keys.map(key => key.id); persistPreferences(); renderKeys();
-      if (active) startNewGroup();
-    });
+    $('chord-degree-select-all').addEventListener('click',() => updateRange('keys',data.keys.map(key => key.id)));
+    $('degree-select-all').addEventListener('click',() => updateRange('degrees',[...data.degrees]));
     $('chord-degree-settings-done').addEventListener('click',() => root.TonaloomMotion.close($('chord-degree-settings')));
     $('chord-degree-settings').addEventListener('click',event => { if (event.target === $('chord-degree-settings')) root.TonaloomMotion.close($('chord-degree-settings')); });
     $('chord-degree-open-stats').addEventListener('click',() => {

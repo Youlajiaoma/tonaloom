@@ -204,6 +204,7 @@ body.module-active .app-header {
 }
 
 /* Home */
+.home-category:first-child { margin-top: 0; }
 .home-screen {
   min-height: 0;
   padding: 4px 0 0;
